@@ -38,6 +38,9 @@ h1 .comma{color:#f6e7a8}
 .stats b{font:700 26px/1 "Gowun Batang",serif;margin-right:4px}
 h2{font:700 22px/1.3 "Gowun Batang",serif;margin:0 0 4px}
 .hint{color:var(--soft);font-size:14px;margin:0 0 16px}
+.qgroup{margin-top:20px}.qgroup:first-child{margin-top:4px}
+.qg-t{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font:700 18px/1.3 "Gowun Batang",serif;color:var(--sage-d)}
+.qg-t span{font:400 13px "Noto Sans KR",sans-serif;color:var(--soft)}
 .qmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .q{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-height:132px;transition:border-color .2s,background .2s}
 .q:hover{border-color:var(--sage)}
@@ -157,8 +160,8 @@ footer{font-size:13px;color:var(--soft)}
 <section class="band" aria-labelledby="qh">
   <div class="wrap">
     <h2 id="qh">질문의 지도</h2>
-    <p class="hint">여러 책에서 되풀이된 질문일수록 크게 보입니다. 질문을 누르면 그 질문의 메모만 모아 봅니다.</p>
-    <div class="qmap" id="qmap"></div>
+    <p class="hint">주제별로 질문을 모았습니다. 여러 책에서 되풀이된 질문일수록 크게 보이고, 질문을 누르면 그 질문의 메모만 모아 봅니다.</p>
+    <div id="qmap"></div>
     <div class="legend" id="legend"></div>
   </div>
 </section>
@@ -213,11 +216,16 @@ function derive(){
   $("#book").value=st.book;
 }
 function drawQ(){
-  $("#qmap").innerHTML=qs.map((g,i)=>{
+  const card=(g,i)=>{
     const bs=[...new Set(g.items.filter(isBook).map(x=>x.b))],nw=g.items.filter(x=>x.k==="말씀").length,nl=g.items.filter(x=>x.k==="일상").length;
     return `<button class="q${g.items.length>2?" big":""}${st.q===g.q?" on":""}" data-i="${i}" aria-pressed="${st.q===g.q}">
       <span class="t">${esc(g.q)}</span>
-      <span class="n">${g.items.map(x=>`<i class="dot" style="background:${COL[x.b]}" title="${esc(x.b)}"></i>`).join("")} 메모 ${g.items.length}개${bs.length?` · 책 ${bs.length}권`:""}${nw?` · 말씀 ${nw}`:""}${nl?` · 일상 ${nl}`:""}</span></button>`}).join("");
+      <span class="n">${g.items.map(x=>`<i class="dot" style="background:${COL[x.b]}" title="${esc(x.b)}"></i>`).join("")} 메모 ${g.items.length}개${bs.length?` · 책 ${bs.length}권`:""}${nw?` · 말씀 ${nw}`:""}${nl?` · 일상 ${nl}`:""}</span></button>`};
+  const main=g=>{const c={};g.items.forEach(x=>{if(x.t)c[x.t]=(c[x.t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||"기타"};
+  const groups={};qs.forEach((g,i)=>{const t=main(g);(groups[t]=groups[t]||[]).push([g,i])});
+  const order=Object.keys(groups).sort((a,b)=>groups[b].reduce((n,[g])=>n+g.items.length,0)-groups[a].reduce((n,[g])=>n+g.items.length,0));
+  $("#qmap").innerHTML=order.map(t=>{const n=groups[t].reduce((k,[g])=>k+g.items.length,0);
+    return `<div class="qgroup"><h3 class="qg-t">${esc(t)}<span>질문 ${groups[t].length} · 메모 ${n}</span></h3><div class="qmap">${groups[t].map(([g,i])=>card(g,i)).join("")}</div></div>`}).join("");
 }
 function drawChips(){
   $("#chips").innerHTML=themes.map(t=>`<button class="chip${st.theme===t?" on":""}" data-t="${esc(t)}" aria-pressed="${st.theme===t}">${esc(t)}</button>`).join("");
