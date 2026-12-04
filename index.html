@@ -106,6 +106,32 @@ background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--ru
 .legend span{display:inline-flex;align-items:center;gap:6px}
 footer{font-size:13px;color:var(--soft)}
 @media(max-width:600px){.list{grid-template-columns:minmax(0,1fr)}.qmap{grid-template-columns:minmax(0,1fr)}.q{min-height:0}.bar select{flex:1 1 100%}}
+.shelf-year{margin-top:22px}
+.shelf-year h3{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font:700 26px/1 "Gowun Batang",serif;color:var(--ink)}
+.shelf-year h3 span{font:400 14px "Noto Sans KR",sans-serif;color:var(--soft)}
+.shelf-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:22px 18px;padding:0 6px 14px;border-bottom:7px solid light-dark(#cdb89a,#5a4a36);box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}
+.bk-item{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.bk-item:focus-visible .cover,.bk-item:focus-visible .photo{outline:3px solid var(--sage);outline-offset:3px}
+.bk-item:hover .cover,.bk-item:hover .photo{transform:translateY(-4px)}
+.bk-item.on .cover,.bk-item.on .photo{outline:3px solid var(--sage-d);outline-offset:3px}
+.photo,.cover{width:100%;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 10px 16px -10px rgba(0,0,0,.45);transition:transform .2s}
+.photo{object-fit:cover;display:block;background:var(--line)}
+.cover{position:relative;overflow:hidden;background:var(--c);color:#fff;box-sizing:border-box;padding:16% 12% 12% 18%;display:flex;flex-direction:column;justify-content:space-between}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:9%;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.10))}
+.cover::after{content:"";position:absolute;inset:6% 6% 6% 14%;border:1px solid rgba(255,255,255,.42);border-radius:2px;pointer-events:none}
+.cover .ct{position:relative;font:700 15px/1.38 "Gowun Batang",serif;word-break:keep-all;text-wrap:balance;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.cover .ca{position:relative;font-size:11px;line-height:1.35;opacity:.88;word-break:keep-all}
+.cover .cm{position:relative;width:22px;height:1px;background:rgba(255,255,255,.7);margin:6px 0}
+.cover.v2{padding:0;justify-content:center}
+.cover.v2 .band2{position:relative;background:rgba(255,255,255,.9);color:var(--c);margin:0 0 0 9%;padding:12% 10%;display:flex;flex-direction:column;gap:6px}
+.cover.v2 .band2 .ct{text-shadow:none;color:#2b2b2b}.cover.v2 .band2 .ca{color:#555;opacity:1}
+.cover.v2::after{display:none}
+.cover.v3{align-items:flex-end;justify-content:flex-start;flex-direction:row-reverse;gap:6px;padding:14% 12% 12% 18%}
+.cover.v3 .ct{writing-mode:vertical-rl;font-size:16px;letter-spacing:.06em;max-height:100%}
+.cover.v3 .ca{writing-mode:vertical-rl;align-self:flex-end}
+.bk-cap{font-size:13px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.bk-n{display:block;color:var(--soft);font-size:12px;margin-top:-4px}
+@media(max-width:600px){.shelf-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}.cover .ct{font-size:13px}.cover.v3 .ct{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -117,6 +143,14 @@ footer{font-size:13px;color:var(--soft)}
     <div class="stats" id="stats"></div>
   </div>
 </header>
+
+<section class="band" aria-labelledby="sh">
+  <div class="wrap">
+    <h2 id="sh">책장</h2>
+    <p class="hint">해마다 읽은 책을 꽂아 둡니다. 책을 누르면 그 책의 메모만 모아 봅니다.</p>
+    <div id="shelf"></div>
+  </div>
+</section>
 
 <section class="band" aria-labelledby="qh">
   <div class="wrap">
@@ -209,9 +243,9 @@ function all(){drawKinds();drawQ();drawChips();drawList()}
 $("#qmap").addEventListener("click",e=>{const b=e.target.closest(".q");if(!b)return;const q=qs[+b.dataset.i].q;st.q=st.q===q?"":q;st.sel=null;all();$("#mh").scrollIntoView({behavior:"smooth"})});
 $("#kinds").addEventListener("click",e=>{const b=e.target.closest(".kind");if(!b)return;st.kind=b.dataset.k;st.sel=null;all()});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st.theme=b.dataset.t;st.sel=null;all()});
-$("#book").addEventListener("change",e=>{st.book=e.target.value;st.sel=null;drawList()});
+$("#book").addEventListener("change",e=>{st.book=e.target.value;st.sel=null;drawList();if(typeof drawShelf==="function")drawShelf()});
 $("#search").addEventListener("input",e=>{st.s=e.target.value;st.sel=null;drawList()});
-$("#reset").addEventListener("click",()=>{st={theme:"전체",book:"",q:"",s:"",sel:null,kind:"모두"};$("#search").value="";$("#book").value="";all()});
+$("#reset").addEventListener("click",()=>{st={theme:"전체",book:"",q:"",s:"",sel:null,kind:"모두"};$("#search").value="";$("#book").value="";all();drawShelf()});
 const pick=el=>{const id=el.dataset.id;st.sel=st.sel===id?null:id;drawList();const n=[...document.querySelectorAll(".memo")].find(a=>a.dataset.id===id);if(n)n.focus({preventScroll:true})};
 $("#list").addEventListener("click",e=>{if(e.target.closest(".raw"))return;const a=e.target.closest(".memo");if(a)pick(a)});
 $("#list").addEventListener("keydown",e=>{if(e.target.closest(".raw"))return;const a=e.target.closest(".memo");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a)}});
@@ -237,8 +271,44 @@ function parseCSV(text){
   rows.slice(1).forEach((c,i)=>{const x={id:"",d:"",b:"",a:"",p:"",t:"",q:"",m:"",v:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});if(!x.b||!x.w)return;if(!x.id)x.id="r"+(i+2);out.push(x)});
   return out.length?out:null;
 }
+
+/* ---------- 책장 ---------- */
+let SHELF=null;
+const SHELF_URL=CSV_URL.replace(encodeURIComponent("공개"),encodeURIComponent("책장"));
+const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const CPAL=["#5f7a64","#8a5a44","#3f5f7a","#7a4f6a","#9a7b3f","#4f6f6a","#6a5f8a","#a0583f"];
+function shelfData(){
+  if(SHELF&&SHELF.length)return SHELF;
+  const first={};M.filter(isBook).forEach(x=>{const y=(x.d||"").slice(0,4);if(!(x.b in first)||(y&&y<first[x.b].y))first[x.b]={y:y||"연도 미상",a:x.a}});
+  return Object.entries(first).map(([b,v])=>({y:v.y,b,a:v.a,p:""}));
+}
+function coverHTML(x){
+  const i=Math.max(0,shelfData().findIndex(d=>d.b===x.b));
+  const c=CPAL[(i*3+hue(x.b))%CPAL.length];
+  const v=[0,2,1,0,1,2,2,0,1][i%9], t=esc(x.b), a=esc((x.a||"").replace(/\(.*?\)/g,"").trim());
+  if(v===1)return `<div class="cover v2" style="--c:${c}" aria-hidden="true"><div class="band2"><span class="ct">${t}</span>${a?`<span class="ca">${a}</span>`:""}</div></div>`;
+  if(v===2&&x.b.length<=14&&a.length<=8)return `<div class="cover v3" style="--c:${c}" aria-hidden="true"><span class="ct">${t}</span>${a?`<span class="ca">${a}</span>`:""}</div>`;
+  return `<div class="cover" style="--c:${c}" aria-hidden="true"><span class="ct">${t}</span><span><i class="cm" style="display:block"></i>${a?`<span class="ca">${a}</span>`:""}</span></div>`;
+}
+function drawShelf(){
+  const data=shelfData(),by={};
+  data.forEach(x=>{(by[x.y]=by[x.y]||[]).push(x)});
+  const years=Object.keys(by).sort((a,b)=>b.localeCompare(a));
+  if(!years.length){$("#shelf").innerHTML="";return}
+  $("#shelf").innerHTML=years.map(y=>`<div class="shelf-year"><h3>${esc(y)}<span>${by[y].length}권</span></h3><div class="shelf-row">${by[y].map(x=>{
+    const n=M.filter(m=>m.b===x.b).length;
+    const img=x.p?`<img class="photo" src="covers/${encodeURIComponent(x.p)}" alt="《${esc(x.b)}》 사진" loading="lazy" data-b="${esc(x.b)}">`:coverHTML(x);
+    return `<button class="bk-item${st.book===x.b?" on":""}" data-b="${esc(x.b)}" aria-label="《${esc(x.b)}》${n?` 메모 ${n}개 보기`:""}">${img}<span class="bk-cap">${esc(x.b)}</span><span class="bk-n">${n?`메모 ${n}`:"메모 없음"}</span></button>`}).join("")}</div></div>`).join("");
+  $("#shelf").querySelectorAll("img.photo").forEach(im=>im.addEventListener("error",()=>{const x=data.find(d=>d.b===im.dataset.b);if(x)im.outerHTML=coverHTML(x)},{once:true}));
+}
+$("#shelf").addEventListener("click",e=>{const b=e.target.closest(".bk-item");if(!b)return;const name=b.dataset.b;if(!M.some(m=>m.b===name))return;
+  st.book=st.book===name?"":name;st.q="";st.theme="전체";st.kind="모두";st.sel=null;$("#book").value=st.book;$("#search").value="";st.s="";all();drawShelf();if(st.book)$("#mh").scrollIntoView({behavior:"smooth",block:"start"})});
+function parseShelf(text){const rows=csv(text);if(rows.length<2)return null;const K={"연도":"y","책":"b","저자":"a","사진":"p"};const h=rows[0].map(x=>K[x.trim()]||null);if(!h.includes("b"))return null;
+  return rows.slice(1).map(c=>{const x={y:"",b:"",a:"",p:""};h.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b).map(x=>({...x,y:x.y||"연도 미상"}))}
+drawShelf();
+fetch(SHELF_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const d=parseShelf(t);if(d&&d.length){SHELF=d;drawShelf()}}).catch(()=>{});
 const sync=$("#sync");
-fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parseCSV(t);if(!rows)throw 0;M=rows;derive();all();sync.textContent=""}).catch(()=>{sync.textContent=M.length?"":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
+fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parseCSV(t);if(!rows)throw 0;M=rows;derive();all();drawShelf();sync.textContent=""}).catch(()=>{sync.textContent=M.length?"":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
 }
 </script>
 </body>
