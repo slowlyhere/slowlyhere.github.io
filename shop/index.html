@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>천천히, 여기서 · 기록에서 시작한 내 삶의 서재 만들기</title>
+<meta name="description" content="수첩에 적은 독서 메모를 구글 시트와 무료 AI로 정리해, 질문으로 이어지는 나만의 서재 홈페이지를 만드는 전자책과 템플릿">
+<meta name="theme-color" content="#5f7a64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+/* ============================================================
+   여기만 고치세요
+   - open: 판매를 시작할 때 true 로 바꿔요 (겸직허가를 받은 뒤)
+   - buy: 결제 서비스(래피드, 제로피 등)에서 만든 상품 링크를 붙여 넣어요
+   - seller: 판매자 정보. 판매 페이지에 꼭 적어야 해요
+   ============================================================ */
+const SHOP = {
+  open: false,
+  buy: {
+    basic: "",
+    plus: "",
+    together: ""
+  },
+  price: { basic: "24,900원", plus: "34,900원", together: "49,000원" },
+  contact: "",
+  seller: {
+    name: "",
+    bizNo: "",
+    mailOrderNo: "",
+    address: ""
+  }
+};
+/* ============================================================ */
+</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ec,#16191a);--paper:light-dark(#fffdf7,#1f2322);--ink:light-dark(#232622,#ecebe4);
+--soft:light-dark(#5c625b,#a9aea6);--line:light-dark(#e4dfd2,#2f3533);--rule:light-dark(#dfe6ef,#26302f);
+--sage:light-dark(#7d9a83,#6f8c76);--sage-d:light-dark(#3f5a46,#c9dccd);--sage-bg:light-dark(#e7eee6,#223029);
+--pen:light-dark(#22408a,#9db4ef);--red:light-dark(#c0392b,#ff8a7a);--hl:light-dark(#fff1b8,#4a4220)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+header.band{background:var(--sage);color:#fff}
+.brand{font:700 15px "Gowun Batang",serif;opacity:.9;margin:0 0 18px}
+.brand a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}
+h1{font:700 clamp(30px,5.2vw,48px)/1.2 "Gowun Batang",serif;margin:0;text-wrap:balance}
+h1 .comma{color:#f6e7a8}
+.lead{font-size:clamp(17px,2.2vw,19px);max-width:44ch;margin:16px 0 0;opacity:.95}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font:inherit;font-weight:500;text-decoration:none;cursor:pointer;border:1px solid transparent}
+.btn.main{background:#fffdf7;color:#2f4636}
+.btn.ghost{border-color:rgba(255,255,255,.7);color:#fff;background:transparent}
+.btn.buy{background:var(--sage-d);color:var(--bg);width:100%}
+.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.notice{margin-top:18px;font-size:14px;background:rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;display:inline-block}
+h2{font:700 clamp(22px,3vw,28px)/1.35 "Gowun Batang",serif;margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 22px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:s}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step b{display:block;font:700 18px "Gowun Batang",serif;margin-bottom:4px}
+.step b::before{counter-increment:s;content:counter(s);display:inline-flex;width:26px;height:26px;border-radius:13px;background:var(--sage-bg);color:var(--sage-d);font:500 14px "Noto Sans KR",sans-serif;align-items:center;justify-content:center;margin-right:8px}
+.step p{margin:0;color:var(--soft);font-size:15px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.who li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;background:var(--sage-bg);color:var(--sage-d)}
+td.c{text-align:center;white-space:nowrap}
+.yes{color:var(--sage-d);font-weight:500}.no{color:var(--soft)}
+.toc{columns:2 260px;column-gap:28px;padding-left:22px;margin:0}
+.toc li{break-inside:avoid;margin-bottom:6px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.plan.pick{border:2px solid var(--sage-d)}
+.plan .tag{font-size:13px;color:var(--sage-d);font-weight:500}
+.plan h3{font:700 22px "Gowun Batang",serif;margin:0}
+.plan .price{font:700 28px "Gowun Batang",serif}
+.plan ul{margin:0;padding-left:18px;color:var(--soft);font-size:15px;flex:1}
+.plan .soon{font-size:13px;color:var(--soft);text-align:center}
+.free{margin-top:16px;background:var(--sage-bg);border-radius:14px;padding:16px 18px;font-size:15px}
+.free a{color:var(--pen)}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:10px}
+summary{cursor:pointer;padding:14px 0;font-weight:500;min-height:48px;display:flex;align-items:center}
+details p{margin:0 0 16px;color:var(--soft);font-size:15px}
+.quote{font:17px/1.9 "Gowun Batang",serif;border-left:3px solid var(--sage);padding:2px 0 2px 16px;margin:0;color:var(--ink)}
+footer{font-size:13px;color:var(--soft)}
+footer dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}
+footer dt{font-weight:500}
+footer dd{margin:0}
+a{color:var(--pen)}
+@media(max-width:600px){th,td{padding:10px}.toc{columns:1}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <p class="brand"><a href="../">천천히, 여기서</a></p>
+    <h1>기록에서 시작한<br>내 삶의 서재 만들기<span class="comma">,</span></h1>
+    <p class="lead">수첩에 손으로 적은 독서 메모를 구글 시트와 무료 AI로 정리해, 질문으로 이어지는 나만의 서재 홈페이지를 만드는 방법과 템플릿입니다. 코딩도, 유료 구독도 필요 없습니다.</p>
+    <div class="cta">
+      <a class="btn main" href="#plans">구성과 가격 보기</a>
+      <a class="btn ghost" href="../">완성된 서재 구경하기</a>
+    </div>
+    <p class="notice" id="notice" hidden>지금은 출간을 준비하고 있어요. 곧 이 페이지에서 만나요.</p>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>읽고 끝내지 않는 기록</h2>
+    <p class="sub">밑줄 그은 문장이 수첩 속에 잠들지 않도록, 손으로 쓰는 습관은 그대로 두고 옮기고 엮고 보여 주는 일만 디지털에 맡깁니다.</p>
+    <div class="steps">
+      <div class="step"><b>수첩에 쓰기</b><p>책 문장, 내 생각, 그리고 한 줄 질문</p></div>
+      <div class="step"><b>10분 만에 옮기기</b><p>사진 한 장을 무료 AI가 옮기고 다듬어요</p></div>
+      <div class="step"><b>질문으로 엮기</b><p>책이 아니라 질문별로 메모가 쌓여요</p></div>
+      <div class="step"><b>서재로 보여 주기</b><p>고른 글만 내 주소의 홈페이지에 올라가요</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>이런 분께 권해요</h2>
+    <ul class="who">
+      <li>책은 꾸준히 읽는데, 적어 둔 메모를 다시 본 적이 거의 없는 분</li>
+      <li>독서 모임이나 수업에서 나눌 수 있는 기록 공간이 필요한 분</li>
+      <li>글을 쓰고 싶지만 무엇부터 쌓아야 할지 모르는 분</li>
+      <li>코딩이나 유료 앱 없이 나만의 홈페이지를 갖고 싶은 분</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>무료판과 전자책판</h2>
+    <p class="sub">무료판만으로도 기록을 쌓고 홈페이지를 열 수 있어요. 전자책판은 기록을 엮고, 오래 쓰는 방법까지 담았어요.</p>
+    <table>
+      <thead><tr><th>기능</th><th style="text-align:center">무료판</th><th style="text-align:center">전자책판</th></tr></thead>
+      <tbody>
+        <tr><td>메모 기록 시트와 홈페이지</td><td class="c yes">○</td><td class="c yes">○</td></tr>
+        <tr><td>검색, 책 고르기, 주제 버튼</td><td class="c yes">○</td><td class="c yes">○</td></tr>
+        <tr><td>질문 사전과 고르기 목록</td><td class="c no">직접 입력</td><td class="c yes">○</td></tr>
+        <tr><td>주제별 질문의 지도</td><td class="c no">질문 목록</td><td class="c yes">○</td></tr>
+        <tr><td>연도별 책장 (그림 표지, 사진 표지)</td><td class="c no">×</td><td class="c yes">○</td></tr>
+        <tr><td>독서 · 묵상 · 일상 세 종류 기록</td><td class="c no">독서</td><td class="c yes">○</td></tr>
+        <tr><td>비공개 기록 칸 (삶의 이정표)</td><td class="c no">×</td><td class="c yes">○</td></tr>
+        <tr><td>AI 프롬프트 · Gem 지시문 모음</td><td class="c no">기본 1개</td><td class="c yes">전체</td></tr>
+        <tr><td>기록법 전자책 (PDF)</td><td class="c no">×</td><td class="c yes">○</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>전자책 목차</h2>
+    <ol class="toc">
+      <li>들어가며: 읽은 책이 사라지지 않게</li>
+      <li>수첩에 쓰는 법: 책 문장, 내 생각, 한 줄 질문</li>
+      <li>질문 사전 만들기: 주제와 질문을 고르는 기준</li>
+      <li>구글 시트 설정: 템플릿 복사부터 웹 게시까지</li>
+      <li>나만의 홈페이지: GitHub 가입부터 주소 받기까지</li>
+      <li>무료 AI로 10분 정리: 옮기기, 다듬기, 붙이기</li>
+      <li>책장 꾸미기: 연도별로 책 사진 꽂기</li>
+      <li>매주 쓰는 루틴과 한 달 정리</li>
+      <li>기록이 글이 되기까지</li>
+      <li>부록: 프롬프트 모음, 문제 해결, 개인정보·저작권 점검표</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" id="plans">
+  <div class="wrap">
+    <h2>구성과 가격</h2>
+    <p class="sub">결제가 끝나면 전자책 PDF와 전자책판 템플릿 링크를 바로 받아요.</p>
+    <div class="plans">
+      <div class="plan">
+        <span class="tag">혼자 따라 하기</span>
+        <h3>기본</h3>
+        <div class="price" data-price="basic"></div>
+        <ul><li>기록법 전자책 PDF</li><li>전자책판 템플릿 (시트 + 홈페이지)</li></ul>
+        <a class="btn buy" data-buy="basic" href="#plans">구매하기</a>
+      </div>
+      <div class="plan pick">
+        <span class="tag">가장 많이 고르는 구성</span>
+        <h3>실전</h3>
+        <div class="price" data-price="plus"></div>
+        <ul><li>기본 구성 전체</li><li>AI 프롬프트 · Gem 지시문 모음</li><li>질문 사전 예시 30개</li><li>인쇄용 수첩 기록 양식</li></ul>
+        <a class="btn buy" data-buy="plus" href="#plans">구매하기</a>
+      </div>
+      <div class="plan">
+        <span class="tag">처음이라 걱정된다면</span>
+        <h3>함께</h3>
+        <div class="price" data-price="together"></div>
+        <ul><li>실전 구성 전체</li><li>설치 후 화면을 보고 한 번 점검해 드리는 메시지 피드백</li></ul>
+        <a class="btn buy" data-buy="together" href="#plans">구매하기</a>
+      </div>
+    </div>
+    <div class="free">무료판으로 먼저 시작해 보고 싶다면, 무료 템플릿과 설치 안내로 지금 바로 서재를 열 수 있어요.</div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>쓰는 사람의 한마디</h2>
+    <p class="quote">손으로 쓰는 느림은 그대로 두고, 옮기고 정리하고 보여 주는 일만 디지털이 맡습니다. 그래서 기록의 결이 살아 있는 채로 쌓입니다.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>코딩을 전혀 몰라도 되나요?</summary><p>네. 구글 시트에 글을 적고, 홈페이지 파일 하나를 올리는 것까지 화면을 따라 하면 됩니다. 코드는 주소 한 줄만 바꿉니다.</p></details>
+    <details><summary>유료 AI가 꼭 필요한가요?</summary><p>아니요. 무료 ChatGPT나 Gemini로 충분하고, AI 없이 직접 적어도 똑같이 작동합니다.</p></details>
+    <details><summary>내 메모가 모두 공개되나요?</summary><p>아니요. 원본 시트는 비공개로 두고, 「예」로 고른 글만 홈페이지에 올라갑니다.</p></details>
+    <details><summary>휴대폰에서도 볼 수 있나요?</summary><p>네. 홈페이지는 휴대폰 화면에 맞춰져 있고, 홈 화면에 아이콘으로 추가해 앱처럼 쓸 수 있습니다.</p></details>
+    <details><summary>환불은 어떻게 되나요?</summary><p>전자책과 템플릿은 내려받는 즉시 제공되는 디지털 상품이라, 파일을 받기 전에는 환불할 수 있고 받은 뒤에는 환불이 어렵습니다. 파일에 문제가 있으면 바로 다시 보내 드립니다.</p></details>
+    <details><summary>문의는 어디로 하나요?</summary><p id="contact">판매를 시작하면 이곳에 문의 방법을 안내합니다.</p></details>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0">
+  <div class="wrap">
+    <p><a href="../">천천히, 여기서 쌓은 것들</a> · 기록에서 시작한 내 삶의 서재</p>
+    <dl id="seller"></dl>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ok=u=>/^https:\/\//.test(String(u||"").trim());
+$$("[data-price]").forEach(el=>el.textContent=SHOP.price[el.dataset.price]||"");
+$$("[data-buy]").forEach(a=>{
+  const u=SHOP.buy[a.dataset.buy];
+  if(SHOP.open&&ok(u)){a.href=u;a.target="_blank";a.rel="noopener"}
+  else{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.textContent="출간 준비 중";a.addEventListener("click",e=>e.preventDefault())}
+});
+if(!SHOP.open){$("#notice").hidden=false;const m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}
+if(SHOP.contact)$("#contact").textContent=SHOP.contact;
+const s=SHOP.seller,rows=[["상호",s.name],["사업자등록번호",s.bizNo],["통신판매업 신고번호",s.mailOrderNo],["주소",s.address]].filter(r=>r[1]);
+$("#seller").innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+}
+</script>
+</body>
+</html>
