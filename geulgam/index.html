@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글감 · 천천히, 여기서 쌓은 것들</title>
+<meta name="description" content="여러 책에서 되풀이된 질문을 모아, 글로 쓸 만큼 근거가 쌓인 글감을 보여 주는 곳">
+<meta property="og:title" content="글감 · 천천히, 여기서 쌓은 것들">
+<meta property="og:description" content="메모가 쌓인 질문이 글감이 됩니다">
+<meta name="theme-color" content="#5f7a64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 홈페이지(../index.html)와 같은 색·글꼴을 씁니다.
+   글감 = 「질문」 칸이 같은 메모 묶음. 여러 책에서 되풀이될수록, 메모가 많을수록 위로 올라옵니다. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ec,#16191a);--paper:light-dark(#fffdf7,#1f2322);--ink:light-dark(#232622,#ecebe4);
+--soft:light-dark(#5c625b,#a9aea6);--line:light-dark(#e4dfd2,#2f3533);--rule:light-dark(#dfe6ef,#26302f);
+--sage:light-dark(#7d9a83,#6f8c76);--sage-d:light-dark(#3f5a46,#c9dccd);--sage-bg:light-dark(#e7eee6,#223029);
+--pen:light-dark(#22408a,#9db4ef);--red:light-dark(#c0392b,#ff8a7a);--hl:light-dark(#fff1b8,#4a4220)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--pen)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--sage);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
+header a.home{color:#f6e7a8;font-size:14px;text-decoration:none;display:inline-flex;min-height:36px;align-items:center}
+header a.home:hover{text-decoration:underline}
+h1{font:700 clamp(32px,5vw,50px)/1.1 "Gowun Batang",serif;margin:4px 0 0;text-wrap:balance}
+.sub{margin:12px 0 0;font-size:17px;opacity:.92;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:15px}
+.stats b{font:700 26px/1 "Gowun Batang",serif;margin-right:4px}
+h2{font:700 22px/1.3 "Gowun Batang",serif;margin:0 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 .tag{font:500 13px "Noto Sans KR",sans-serif;color:var(--sage-d);background:var(--sage-bg);border-radius:10px;padding:2px 10px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 16px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cand{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:border-color .2s,background .2s}
+.cand:hover{border-color:var(--sage)}
+.cand:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.cand.on{background:var(--sage-bg);border-color:var(--sage-d)}
+.cand .rank{font:700 14px "Gowun Batang",serif;color:var(--red)}
+.cand .t{font:700 21px/1.4 "Gowun Batang",serif}
+.cand .nums{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;padding:2px 10px;border-radius:10px;border:1px solid var(--line);color:var(--soft)}
+.pill.strong{background:var(--sage-d);border-color:var(--sage-d);color:var(--bg)}
+.cand .bks{font-size:13px;color:var(--soft);line-height:1.5}
+.cand .span{font-size:12px;color:var(--soft)}
+.meter{display:flex;gap:3px;margin-top:auto}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--sage)}
+.meter i.off{background:var(--line)}
+/* 글감 노트 */
+#note{scroll-margin-top:16px}
+.note{background:var(--paper);border:2px solid var(--sage-d);border-radius:16px;padding:clamp(18px,3vw,32px);margin-top:20px}
+.note-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.note h3{font:700 clamp(22px,3vw,28px)/1.35 "Gowun Batang",serif;margin:0;color:var(--red)}
+.close{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:18px;height:36px;padding:0 14px;cursor:pointer}
+.close:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.note .sum{color:var(--soft);font-size:14px;margin:8px 0 18px}
+.ev{list-style:none;margin:0;padding:0;counter-reset:ev}
+.ev li{counter-increment:ev;position:relative;padding:0 0 22px 40px;border-left:2px solid var(--line);margin-left:13px}
+.ev li:last-child{border-left-color:transparent;padding-bottom:4px}
+.ev li::before{content:counter(ev);position:absolute;left:-14px;top:0;width:26px;height:26px;border-radius:50%;background:var(--sage-d);color:var(--bg);font:700 13px/26px "Noto Sans KR",sans-serif;text-align:center}
+.ev .src{font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 10px}
+.ev .src b{color:var(--ink);font-weight:500}
+.ev .src .th{color:var(--sage-d)}
+.ev p{font:17px/1.9 "Gowun Batang",serif;margin:6px 0 0;white-space:pre-line;text-wrap:pretty}
+.ev .unk{background:var(--hl);color:var(--ink);border-radius:3px;padding:0 3px;font-family:"Noto Sans KR",sans-serif;font-size:13px}
+.copy{font:inherit;font-size:14px;margin-top:10px;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--sage-d);background:var(--sage-d);color:var(--bg);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+/* 자라는 중 · 씨앗 */
+.small-list{display:flex;flex-wrap:wrap;gap:10px}
+.sq{all:unset;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:16px/1.4 "Gowun Batang",serif;display:inline-flex;gap:8px;align-items:baseline}
+.sq span{font:12px "Noto Sans KR",sans-serif;color:var(--soft)}
+.sq:hover{border-color:var(--sage)}
+.sq:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.sq.on{background:var(--sage-bg);border-color:var(--sage-d)}
+/* 책 */
+.books{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.books li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.books .bt{font:700 17px/1.4 "Gowun Batang",serif}
+.books .ba{font-size:13px;color:var(--soft)}
+.books .bq{font-size:13px;color:var(--sage-d);margin-top:6px;line-height:1.5}
+.empty{color:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:24px 18px;font-size:15px}
+section+section{padding-top:0}
+footer{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.cands,.books{grid-template-columns:minmax(0,1fr)}.ev li{padding-left:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <a class="home" href="../">← 천천히, 여기서 쌓은 것들</a>
+    <h1>글감</h1>
+    <p class="sub">같은 질문이 여러 책에서 되풀이되면, 그 질문은 한 편의 글이 될 만큼 자랍니다. 메모가 많이 쌓인 질문부터 보여 주고, 누르면 그 질문의 메모를 날짜 순으로 펼쳐 글의 재료로 모아 둡니다.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="ch">
+  <div class="wrap">
+    <h2 id="ch">글감 후보 <span class="tag">메모 3개 이상</span></h2>
+    <p class="hint">여러 책에서 나온 질문일수록 위에 있습니다. 질문을 누르면 글감 노트가 열립니다.</p>
+    <div class="cands" id="cands"></div>
+    <div id="note"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="gh">
+  <div class="wrap">
+    <h2 id="gh">자라는 중 <span class="tag">메모 2개</span></h2>
+    <p class="hint">한두 권만 더 읽으면 글감이 될 질문들입니다.</p>
+    <div class="small-list" id="grow"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="sh">
+  <div class="wrap">
+    <h2 id="sh">씨앗 <span class="tag">메모 1개</span></h2>
+    <p class="hint">한 번 붙든 질문입니다. 다음 책을 고르는 기준이 되기도 합니다.</p>
+    <div class="small-list" id="seed"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="bh">
+  <div class="wrap">
+    <h2 id="bh">가장 많은 질문을 낳은 책</h2>
+    <p class="hint">한 권의 책이 몇 개의 질문으로 이어졌는지 셉니다.</p>
+    <ul class="books" id="books"></ul>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><span id="sync">글을 불러오는 중…</span></div>
+</footer>
+
+<script>
+{
+/* 홈페이지와 같은 공개용 시트의 「공개」 탭만 읽습니다. */
+const CSV_URL="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("공개");
+const KEYS={"번호":"id","날짜":"d","책":"b","저자":"a","쪽":"p","주제":"t","질문":"q","글":"w","종류":"k"};
+const MIN=3;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/\[\?\]/g,'<span class="unk">?</span>');
+const day=s=>(s||"").replace(/-/g,".");
+let M=[],G=[],open="";
+
+function csv(text){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=""}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=""}
+    else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function parse(text){
+  const rows=csv(text);if(rows.length<2)return null;
+  const head=rows[0].map(h=>KEYS[h.trim()]||null);
+  if(!head.includes("w")||!head.includes("q"))return null;
+  return rows.slice(1).map((c,i)=>{const x={id:"r"+(i+2),d:"",b:"",a:"",p:"",t:"",q:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b&&x.w);
+}
+const label=x=>(x.k&&x.k!=="독서")?x.b+(x.p?" "+x.p:""):x.b;
+function group(){
+  const by={};
+  M.filter(x=>x.q).forEach(x=>{(by[x.q]=by[x.q]||[]).push(x)});
+  G=Object.entries(by).map(([q,items])=>{
+    items.sort((a,b)=>(a.d||"9999").localeCompare(b.d||"9999")||(+a.id||0)-(+b.id||0));
+    const books=[...new Set(items.map(label))];
+    const themes=[...new Set(items.map(x=>x.t).filter(Boolean))];
+    const ds=items.map(x=>x.d).filter(Boolean).sort();
+    return {q,items,books,themes,from:ds[0]||"",to:ds[ds.length-1]||""};
+  }).sort((a,b)=>b.books.length-a.books.length||b.items.length-a.items.length||b.to.localeCompare(a.to)||a.q.localeCompare(b.q,"ko"));
+}
+function draw(){
+  const cands=G.filter(g=>g.items.length>=MIN), grow=G.filter(g=>g.items.length===2), seed=G.filter(g=>g.items.length===1);
+  $("#stats").innerHTML=`<span><b>${cands.length}</b>개의 글감 후보</span><span><b>${grow.length}</b>개의 자라는 질문</span><span><b>${seed.length}</b>개의 씨앗</span><span><b>${M.filter(x=>x.q).length}</b>개의 메모가 근거</span>`;
+  const max=Math.max(MIN,...cands.map(g=>g.items.length));
+  $("#cands").innerHTML=cands.length?cands.map((g,i)=>`<button class="cand${open===g.q?" on":""}" data-q="${esc(g.q)}" aria-expanded="${open===g.q}" aria-controls="note">
+      <span class="rank">글감 ${i+1}</span>
+      <span class="t">${esc(g.q)}</span>
+      <span class="nums"><span class="pill strong">메모 ${g.items.length}</span><span class="pill">책 ${g.books.length}권</span>${g.themes.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</span>
+      <span class="bks">${g.books.map(b=>"《"+esc(b)+"》").join(" ")}</span>
+      ${g.from?`<span class="span">${day(g.from)}${g.to&&g.to!==g.from?" ~ "+day(g.to):""}</span>`:""}
+      <span class="meter" aria-hidden="true">${Array.from({length:max},(_,k)=>`<i${k<g.items.length?"":' class="off"'}></i>`).join("")}</span>
+    </button>`).join(""):`<div class="empty">아직 메모가 ${MIN}개 넘게 쌓인 질문이 없습니다.</div>`;
+  const sq=g=>`<button class="sq${open===g.q?" on":""}" data-q="${esc(g.q)}" aria-expanded="${open===g.q}" aria-controls="note">${esc(g.q)} <span>${g.books.map(esc).join(", ")}</span></button>`;
+  $("#grow").innerHTML=grow.length?grow.map(sq).join(""):`<div class="empty">없습니다.</div>`;
+  $("#seed").innerHTML=seed.length?seed.map(sq).join(""):`<div class="empty">없습니다.</div>`;
+  const bq={};M.filter(x=>x.q&&(x.k||"독서")==="독서").forEach(x=>{(bq[x.b]=bq[x.b]||{a:x.a,qs:new Set(),n:0});bq[x.b].qs.add(x.q);bq[x.b].n++});
+  const top=Object.entries(bq).sort((a,b)=>b[1].qs.size-a[1].qs.size||b[1].n-a[1].n||a[0].localeCompare(b[0],"ko")).slice(0,8);
+  $("#books").innerHTML=top.map(([b,v])=>`<li><div class="bt">《${esc(b)}》</div>${v.a?`<div class="ba">${esc(v.a)}</div>`:""}<div class="nums" style="display:flex;gap:6px;margin-top:6px"><span class="pill strong">질문 ${v.qs.size}</span><span class="pill">메모 ${v.n}</span></div><div class="bq">${[...v.qs].map(esc).join(" · ")}</div></li>`).join("");
+  drawNote();
+}
+function drawNote(){
+  const g=G.find(x=>x.q===open);
+  if(!g){$("#note").innerHTML="";return}
+  $("#note").innerHTML=`<article class="note" aria-label="글감 노트">
+    <div class="note-h"><h3>${esc(g.q)}</h3><button class="close" type="button" data-close>닫기</button></div>
+    <p class="sum">메모 ${g.items.length}개 · 책 ${g.books.length}권${g.from?` · ${day(g.from)}${g.to&&g.to!==g.from?" ~ "+day(g.to):""}`:""}${g.themes.length?" · "+g.themes.map(esc).join(", "):""}</p>
+    <ol class="ev">${g.items.map(x=>`<li><div class="src"><b>《${esc(x.b)}》</b>${x.a?`<span>${esc(x.a)}</span>`:""}${x.p?`<span>${esc(x.p)}</span>`:""}${x.d?`<span>${day(x.d)}</span>`:""}${x.t?`<span class="th">${esc(x.t)}</span>`:""}</div><p>${fmt(x.w)}</p></li>`).join("")}</ol>
+    <button class="copy" type="button" data-copy>글감 노트 복사하기</button>
+  </article>`;
+}
+function toggle(q){open=open===q?"":q;draw();if(open)$("#note").scrollIntoView({behavior:"smooth",block:"start"})}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-q]");if(b){toggle(b.dataset.q);return}
+  if(e.target.closest("[data-close]")){const q=open;open="";draw();const c=[...document.querySelectorAll("[data-q]")].find(n=>n.dataset.q===q);if(c)c.focus({preventScroll:false});return}
+  const c=e.target.closest("[data-copy]");
+  if(c){const g=G.find(x=>x.q===open);if(!g)return;
+    const text=`# ${g.q}\n\n`+g.items.map((x,i)=>`${i+1}. 《${x.b}》${x.a?" "+x.a:""}${x.p?" "+x.p:""}${x.d?" ("+day(x.d)+")":""}\n${x.w}`).join("\n\n");
+    navigator.clipboard.writeText(text).then(()=>{c.textContent="복사했어요"},()=>{c.textContent="복사하지 못했어요"});setTimeout(()=>{c.textContent="글감 노트 복사하기"},2000)}
+});
+draw();
+const sync=$("#sync");
+fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parse(t);if(!rows)throw 0;M=rows;group();draw();sync.textContent=""}).catch(()=>{sync.textContent="글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
+}
+</script>
+</body>
+</html>
