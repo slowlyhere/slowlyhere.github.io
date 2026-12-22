@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 작품 · 천천히, 여기서 쌓은 것들</title>
+<meta name="description" content="Claude와 함께 만든 게임 모음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ec,#16191a);--paper:light-dark(#fffdf7,#1f2322);--ink:light-dark(#232622,#ecebe4);
+--soft:light-dark(#5c625b,#a9aea6);--line:light-dark(#e4dfd2,#2f3533);
+--sage:light-dark(#5f7a64,#3f5a46);--sage-d:light-dark(#3f5a46,#c9dccd);--pen:light-dark(#22408a,#9db4ef)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--sage);color:#fff}
+.home{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-size:15px}
+h1{font:700 clamp(32px,5vw,46px)/1.2 "Gowun Batang",serif;margin:8px 0 0}
+.sub{margin:10px 0 0;font-size:17px}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.game{display:flex;flex-direction:column;gap:10px;height:100%;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:inherit;text-decoration:none}
+.game:hover{border-color:var(--sage-d)}
+.game:focus-visible,.home:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+h2{font:700 24px/1.35 "Gowun Batang",serif;margin:0}
+.game p{margin:0;color:var(--soft)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:8px;font-size:14px;color:var(--soft)}
+.foot b{color:var(--sage-d);font-weight:700}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a class="home" href="../">← 천천히, 여기서 쌓은 것들</a>
+  <h1>내 작품</h1>
+  <p class="sub">Claude와 함께 만든 게임입니다. 누르면 바로 열립니다.</p>
+</div></header>
+<main class="band"><div class="wrap"><ul class="list" id="list"></ul></div></main>
+
+<script>
+/* 작품 목록: 게임을 더하거나 고칠 때는 여기만 바꾼다.
+   칸 이름은 구글 시트 「작품」 탭과 같다. */
+const 작품 = [
+  { 제목: "벚꽃 캠퍼스 로맨스", 설명: "대학가를 걸어 다니며 1년 동안 사람들과 가까워지는 3D 연애 시뮬레이션", "만든 날짜": "2026-12-22", "파일 이름": "campus-date.html" },
+  { 제목: "와일드 홈", 설명: "숲과 사막, 바다와 설원을 탐험하며 동물 도감을 채우는 3D 생존 게임", "만든 날짜": "2026-12-22", "파일 이름": "wild-home.html" },
+];
+
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+for (const w of 작품) {
+  const a = make("a", "", "game");
+  a.href = "../" + w["파일 이름"];
+  const foot = make("div", "", "foot");
+  foot.append(make("span", w["만든 날짜"]), make("b", "게임 열기 →"));
+  a.append(make("h2", w.제목), make("p", w.설명), foot);
+  const li = make("li");
+  li.append(a);
+  document.getElementById("list").append(li);
+}
+</script>
+</body>
+</html>
