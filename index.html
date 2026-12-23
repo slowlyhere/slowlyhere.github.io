@@ -74,6 +74,13 @@ h4{font:700 19px/30px "Gowun Batang",serif;margin:0 0 4px}
 .rows .links a{display:flex;flex-direction:column;margin:0;padding:18px 20px;background:var(--tint);border-radius:10px;color:var(--ink);font-weight:400;text-decoration:none}
 .links strong{font:700 19px/1.45 "Gowun Batang",serif}.rows .links span{color:var(--soft);font-weight:400;font-size:15px}
 .links em{font-style:normal;font-weight:500;color:var(--deep);text-decoration:underline;text-underline-offset:4px;margin-top:auto;padding-top:10px}.links a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.posts>li{padding-block:24px;border-top:1px solid var(--line)}.posts>li:last-child{padding-bottom:0}
+.posts a{display:block;text-decoration:none;max-width:46em}.posts a:hover h3{text-decoration:underline;text-underline-offset:5px}
+.posts h3{font-size:22px;line-height:1.45;margin:4px 0 8px}.posts p{color:var(--soft)}
+.posts strong{display:inline-block;margin-top:8px;color:var(--deep);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.post{max-width:40em;margin:0 auto}.post h2{font-size:clamp(25px,4vw,32px);line-height:1.45;margin:6px 0 28px}
+.post p{font-size:17px;line-height:1.95;margin-bottom:1.4em}
+.post .back{display:inline-block;padding-block:8px;margin-bottom:20px;color:var(--deep);font-weight:500;text-underline-offset:4px}
 .wait{color:var(--soft)}
 footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block:28px}
 #player{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}#player div{display:flex;align-items:center;gap:16px;min-height:52px;padding-inline:16px;border-bottom:1px solid var(--line)}#player a{flex:none;display:flex;align-items:center;min-height:44px;color:var(--deep);font-weight:500}#player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#player iframe{flex:1;width:100%;border:0;background:#fff}
@@ -100,9 +107,9 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
 
 <script>
 {
-/* 책과 최근 글은 공개용 시트에서 읽어 오고, 나머지 카테고리는 아래 목록에서 고친다.
+/* 책과 최근 글, 일상 글(종류가 일상이나 묵상인 줄)은 공개용 시트에서 읽어 오고, 나머지 카테고리는 아래 목록에서 고친다.
    카테고리를 늘릴 때: 아래 목록에 한 덩어리를 더하면 메뉴와 화면에 함께 나타난다.
-   모양은 세 가지: 책장(표지), 그림(사진 카드), 줄(글 목록)
+   모양은 네 가지: 책장(표지), 그림(사진 카드), 줄(강의 목록), 글(제목을 누르면 전체 글)
    항목 칸: 제목, 설명, 곁(학교·시간 같은 짧은 정보), 그림(img 폴더 파일), 실행(저장소 맨 위 HTML 파일 이름), 링크
    줄 모양에서는 사진(img 폴더 파일 여러 장)과 순서(차시별 내용), 결과(바깥 홈페이지 링크)도 쓸 수 있다.
    순서와 결과는 카테고리를 눌렀을 때만 보인다. 학생 이름은 적지 않는다 */
@@ -127,7 +134,7 @@ const 카테고리 = [
       {제목:"오늘의 결재판",곁:"2학년",설명:"오늘 할 일과 공부 시간을 적고 도장을 찍는 공부 기록장",링크:"https://doraziman.github.io/"},
       {제목:"하늘을 날아다니는 코끼리의 보물창고",곁:"2학년",설명:"게임과 운동 기록에서 배운 점과 다음 목표를 모으는 곳",링크:"https://sexyman222.github.io/"},
       {제목:"와우맨1의 게임 기록",곁:"2학년",설명:"게임 스토리를 보며 느낀 감정과 생각을 남기는 곳",링크:"https://wowman12.github.io/index%20(1).html"} ]} ]},
-  { 이름:"일상과 취미", 주소:"daily", 모양:"그림", 처음에:3, 소개:"수업 밖에서 지내는 하루와 좋아하는 것들", 항목:[]},
+  { 이름:"일상과 취미", 주소:"daily", 모양:"글", 처음에:4, 소개:"수업 밖에서 지내는 하루와 좋아하는 것들", 항목:[]},
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -139,6 +146,7 @@ const 그리기={
   책장:L=>`<ul class="shelf">${L.map((x,i)=>`<li><a href="${책주소(x.제목)}">${표지(x,i)}<p>${esc(x.제목)}</p><small>${x.메모?`메모 ${x.메모}개`:"메모 없음"}</small></a></li>`).join("")}</ul>`,
   그림:L=>`<ul class="pics">${L.map(x=>{const b=(x.그림?`<img src="img/${esc(x.그림)}" alt="">`:`<div class="blank">사진 자리</div>`)+`<h3>${esc(x.제목)}</h3>${x.곁?`<small>${esc(x.곁)}</small>`:""}<p>${esc(x.설명)}</p>`;
     return `<li>${x.실행?`<a href="#play-${esc(x.실행)}">${b}<strong>실행하기</strong></a>`:x.링크?`<a href="${esc(x.링크)}">${b}</a>`:b}</li>`}).join("")}</ul>`,
+  글:(L,c)=>`<ul class="posts">${L.map(x=>`<li><a href="#${c.주소}-${esc(x.번호)}"><small>${esc(x.곁)}</small><h3>${esc(x.제목)}</h3><p>${esc(앞(x.글))}</p><strong>이어 읽기</strong></a></li>`).join("")}</ul>`,
   줄:(L,c,one)=>`<ul class="rows">${L.map(x=>{
     const 사진=(x.사진||[]).slice(0,one?9:1).map(f=>`<img src="img/${esc(f.파일)}" alt="${esc(f.글)}" loading="lazy">`).join("");
     const 글=`<div><span>${esc(x.곁)}</span><h3>${esc(x.제목)}</h3><p>${esc(x.설명)}</p>${!one&&x.순서?`<a href="#${c.주소}">${x.결과?"강의 내용과 학생 홈페이지 보기":"강의 내용 보기"}</a>`:""}</div>`;
@@ -146,13 +154,19 @@ const 그리기={
     const 결과=one&&x.결과?`<h4 class="made-h">${esc(x.결과제목)}</h4><div class="links">${x.결과.map(k=>`<a href="${esc(k.링크)}" target="_blank" rel="noopener"><small>${esc(k.곁)}</small><strong>${esc(k.제목)}</strong><span>${esc(k.설명)}</span><em>홈페이지 열기</em></a>`).join("")}</div>`:"";
     return `<li class="${one?"full":사진?"with":""}">${one?글+(사진?`<div class="shots">${사진}</div>`:"")+순서+결과:사진+글}</li>`}).join("")}</ul>`
 };
+/* 글의 첫 문장 */
+const 앞=t=>(t.match(/^[^]*?[.?!](?=\s|$)/)||[t.slice(0,90)])[0];
+/* 일상 글: 책이나 성경에 이어 쓴 글(저자 칸이 있는 줄)은 질문을, 나머지는 「책」 칸을 제목으로 쓴다 */
+const 일상인가=m=>["일상","묵상"].includes(m.종류);
+const 일상글=m=>({번호:m.번호,글:m.글,날짜:m.날짜,제목:m.저자&&m.질문?m.질문:m.책,
+  곁:[m.날짜.replace(/-/g,"."),!m.저자?"":m.종류==="묵상"?`${m.책} ${m.쪽} 묵상`:`《${m.책}》 ${m.쪽}`].filter(Boolean).join(" · ")});
 /* 최근 글: 책마다 가장 최근 메모 하나씩, 날짜가 늦은 순서로 네 개 */
 const 최근그리기=(메모,책장)=>{
   const 본=new Map();
   for(const m of 메모)if(m.날짜&&m.질문&&(m.종류||"독서")==="독서"&&(!본.has(m.책)||m.날짜>본.get(m.책).날짜))본.set(m.책,m);
   const [첫,...나머지]=[...본.values()].sort((a,b)=>b.날짜.localeCompare(a.날짜)).slice(0,4);
   if(!첫)return;
-  const 앞=t=>(t.match(/^[^]*?[.?!](?=\s|$)/)||[t.slice(0,90)])[0], 날=d=>esc(d.replace(/-/g,"."));
+  const 날=d=>esc(d.replace(/-/g,"."));
   const i=Math.max(0,책장.findIndex(b=>b.제목===첫.책));
   $("lead").href=책주소(첫.책);
   $("lead").innerHTML=`${표지(책장[i]?.제목===첫.책?책장[i]:{제목:첫.책,저자:첫.저자},i)}<div><small>최근 글 · 《${esc(첫.책)}》 ${날(첫.날짜)}</small><h2>${esc(첫.질문)}</h2><p>${esc(앞(첫.글))}</p><b>이어 읽기</b></div>`;
@@ -166,9 +180,13 @@ const show=()=>{
   $("player").querySelector("iframe")?.remove();
   $("player").hidden=!작품; document.body.style.overflow=작품?"hidden":"";
   if(작품){const f=document.createElement("iframe");f.src=작품.실행+".html";f.title=작품.제목;f.allow="fullscreen; gamepad; autoplay";$("playing").textContent=작품.제목;$("player").append(f);f.focus();return}
-  const one=카테고리.find(c=>"#"+c.주소===location.hash);
+  /* 일상 글 하나 읽기: 주소가 #daily-번호 */
+  const 읽을글=카테고리.filter(c=>c.모양==="글").flatMap(c=>c.항목.map(x=>({c,x}))).find(({c,x})=>`#${c.주소}-${x.번호}`===location.hash);
+  const one=읽을글?.c||카테고리.find(c=>"#"+c.주소===location.hash||(c.모양==="글"&&location.hash.startsWith(`#${c.주소}-`)));
   $("menu").innerHTML=[{이름:"처음",주소:"home"},...카테고리].map(c=>`<a href="#${c.주소}"${(one?one===c:c.주소==="home")?' aria-current="page"':""}>${esc(c.이름)}</a>`).join("");
   $("front").hidden=!!one;
+  if(읽을글){const {c,x}=읽을글;
+    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}</article></section>`;return}
   $("cats").innerHTML=(one?[one]:카테고리).map(c=>{
     const L=one?c.항목:c.항목.slice(0,c.처음에);
     const more=c.더보기&&one?`<a href="${esc(c.더보기)}">메모와 질문까지 보기</a>`:L.length<c.항목.length?`<a href="#${c.주소}">${c.항목.length}개 모두 보기</a>`:"";
@@ -193,14 +211,17 @@ const 읽기=async 탭=>{
   if(!h.includes("책"))throw new Error(탭);
   return rows.map(c=>Object.fromEntries(h.map((k,i)=>[k,(c[i]||"").trim()]))).filter(x=>x.책)};
 const 책=카테고리.find(c=>c.주소==="books");
-책.알림="책을 불러오는 중입니다.";show();
+const 일상=카테고리.find(c=>c.주소==="daily");
+책.알림="책을 불러오는 중입니다.";일상.알림="글을 불러오는 중입니다.";show();
 Promise.allSettled([읽기("공개"),읽기("책장")]).then(([a,b])=>{
-  const 메모=(a.value||[]).filter(m=>m.글), 책장=b.value||[];
+  const 모두=(a.value||[]).filter(m=>m.글), 메모=모두.filter(m=>!일상인가(m)), 책장=b.value||[];
   /* 최근 메모가 있는 책부터, 같으면 책장에 나중에 꽂은 책부터 */
   const 끝=t=>메모.reduce((d,m)=>m.책===t&&m.날짜>d?m.날짜:d,"");
   책.항목=책장.map((x,i)=>({제목:x.책,저자:x.저자,그림:x.사진,메모:메모.filter(m=>m.책===x.책).length,끝:끝(x.책),i}))
     .sort((x,y)=>y.끝.localeCompare(x.끝)||y.i-x.i);
   책.알림="책을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+  일상.항목=모두.filter(일상인가).map(일상글).sort((x,y)=>y.날짜.localeCompare(x.날짜)||y.번호-x.번호);
+  일상.알림=a.value?"곧 채워집니다.":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
   최근그리기(메모,책.항목);
   if(!location.hash.startsWith("#play-"))show();
 });

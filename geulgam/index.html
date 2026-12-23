@@ -161,7 +161,7 @@ function parse(text){
   const rows=csv(text);if(rows.length<2)return null;
   const head=rows[0].map(h=>KEYS[h.trim()]||null);
   if(!head.includes("w")||!head.includes("q"))return null;
-  return rows.slice(1).map((c,i)=>{const x={id:"r"+(i+2),d:"",b:"",a:"",p:"",t:"",q:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b&&x.w);
+  return rows.slice(1).map((c,i)=>{const x={id:"r"+(i+2),d:"",b:"",a:"",p:"",t:"",q:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b&&x.w&&x.k!=="일상"&&x.k!=="묵상");
 }
 const label=x=>(x.k&&x.k!=="독서")?x.b+(x.p?" "+x.p:""):x.b;
 function group(){
