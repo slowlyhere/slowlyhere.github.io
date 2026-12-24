@@ -203,10 +203,13 @@ body.one>section:not(#one),body.one .kicker,body.one .sub,body.one .stats,body.o
 
 <script type="application/json" id="seed">[]</script>
 <script src="../counts.js"></script>
+<script src="../comments.js"></script>
 <script>
 {
 /* 조회수와 추천은 counts.js가 맡는다. 그 파일이 막혀도 글은 그대로 보인다 */
 const 세기=window.세기||{줄:()=>"",채우기(){},조회(){},화면(){}};
+/* 댓글은 comments.js가 맡는다 */
+const 댓글=window.댓글||{칸:()=>"",채우기(){},링크:()=>"",수(){}};
 let M=JSON.parse(document.getElementById("seed").textContent);
 const PAL=["#c9853f","#8b6fb8","#4f7fa8","#c4566e","#5f9a6e","#b07a5a","#3f8f9a","#9a8f3f"];
 const $=s=>document.querySelector(s);
@@ -258,8 +261,8 @@ function drawList(){
     return `<article class="${c}" tabindex="0" data-id="${esc(x.id)}" aria-label="${esc(x.b)} 메모">
       ${life?`<div class="meta"><span class="kbadge life">일상</span><span>${esc(x.d.replace(/-/g,"."))}</span>${x.p?`<span>${esc(x.p)}</span>`:""}${x.v==="비공개"?`<span class="priv">비공개</span>`:""}</div><p class="verse">${esc(x.b)}</p>`:word?`<div class="meta"><span class="kbadge">말씀</span><span>${esc(x.d.replace(/-/g,"."))}</span>${x.a?`<span>${esc(x.a)}</span>`:""}${x.v==="비공개"?`<span class="priv">비공개</span>`:""}</div><p class="verse">${esc(x.b)} ${esc(x.p)}</p>`:`<div class="meta"><i class="dot" style="background:${COL[x.b]}"></i><span class="bk">《${esc(x.b)}》</span><span>${esc(x.a)}</span>${x.p?`<span>${esc(x.p)}</span>`:""}<span>${esc(x.d.replace(/-/g,"."))}</span>${x.v==="비공개"?`<span class="priv">비공개</span>`:""}</div>`}
       ${x.w?`<p class="prose">${fmt(x.w)}</p>${x.m?`<details class="raw"><summary>수첩 메모 보기</summary><p class="body${red?" redq":""}">${fmt(x.m)}</p></details>`:""}`:`<p class="body${red?" redq":""}">${fmt(x.m)}</p>`}
-      <div class="foot"><div class="tags">${x.t?`<span>${esc(x.t)}</span>`:""}${x.q?`<span class="qq">${esc(x.q)}</span>`:""}</div>${countRow(x)}${shareBtn(x)}</div></article>`}).join(""):`<div class="empty">찾는 메모가 없어요. 검색어를 바꾸거나 처음 화면으로 돌아가 보세요.</div>`;
-  세기.채우기($("#list"));
+      <div class="foot"><div class="tags">${x.t?`<span>${esc(x.t)}</span>`:""}${x.q?`<span class="qq">${esc(x.q)}</span>`:""}</div>${countRow(x)}${talkLink(x)}${shareBtn(x)}</div></article>`}).join(""):`<div class="empty">찾는 메모가 없어요. 검색어를 바꾸거나 처음 화면으로 돌아가 보세요.</div>`;
+  세기.채우기($("#list"));댓글.수($("#list"));
 }
 /* 공유: 휴대폰에서는 카톡·문자를 고르는 공유 창을 열고, 컴퓨터에서는 주소를 복사한다 */
 const 공유=async(btn,title,url)=>{
@@ -271,6 +274,7 @@ const 공유=async(btn,title,url)=>{
 const ONE=new URLSearchParams(location.search).get("memo");
 const shareBtn=x=>/^\d+$/.test(x.id)?`<button class="share" type="button" data-share="${x.id}">공유</button>`:"";
 const countRow=x=>/^\d+$/.test(x.id)?세기.줄("memo-"+x.id,esc(x.q||x.b)):"";
+const talkLink=x=>/^\d+$/.test(x.id)?댓글.링크("memo-"+x.id,"?memo="+x.id):"";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-share]");if(!b)return;const x=M.find(m=>m.id===b.dataset.share);
   if(x)공유(b,x.q||`《${x.b}》`,location.origin+location.pathname+"?memo="+x.id)});
 function drawOne(알림){
@@ -282,9 +286,9 @@ function drawOne(알림){
     <div class="meta"><span class="bk">《${esc(x.b)}》</span>${x.a?`<span>${esc(x.a)}</span>`:""}${x.p?`<span>${esc(x.p)}</span>`:""}${x.d?`<span>${esc(x.d.replace(/-/g,"."))}</span>`:""}</div>
     <h2>${esc(x.q||x.b)}</h2><p class="prose">${fmt(x.w)}</p>
     <div class="act">${countRow(x)}${shareBtn(x).replace(">공유<",">이 글 공유하기<")}</div>
-    <div class="more"><a href="?${esc(new URLSearchParams({책:x.b}))}">이 책의 메모 모두 보기</a><a href="./">책장 보기</a></div></article>`
+    <div class="more"><a href="?${esc(new URLSearchParams({책:x.b}))}">이 책의 메모 모두 보기</a><a href="./">책장 보기</a></div>${/^\d+$/.test(x.id)?댓글.칸("memo-"+x.id,x.q||x.b):""}</article>`
    :`<div class="single"><p>${알림}</p><div class="more"><a href="./">책장 보기</a></div></div>`;
-  if(x){세기.조회("memo-"+x.id,x.q||x.b);세기.채우기($("#one"))}
+  if(x){세기.조회("memo-"+x.id,x.q||x.b);세기.채우기($("#one"));댓글.채우기($("#one"))}
 }
 function drawKinds(){
   if(new Set(M.map(x=>x.k||"독서")).size<2){$("#kinds").hidden=true;if(st.kind!=="모두")st.kind="모두";return}$("#kinds").hidden=false;
@@ -299,8 +303,8 @@ $("#book").addEventListener("change",e=>{st.book=e.target.value;st.sel=null;draw
 $("#search").addEventListener("input",e=>{st.s=e.target.value;st.sel=null;drawList()});
 $("#reset").addEventListener("click",()=>{st={theme:"전체",book:"",q:"",s:"",sel:null,kind:"모두"};$("#search").value="";$("#book").value="";all();drawShelf()});
 const pick=el=>{const id=el.dataset.id,x=M.find(m=>m.id===id);if(/^\d+$/.test(id))세기.조회("memo-"+id,x.q||x.b);st.sel=st.sel===id?null:id;drawList();const n=[...document.querySelectorAll(".memo")].find(a=>a.dataset.id===id);if(n)n.focus({preventScroll:true})};
-$("#list").addEventListener("click",e=>{if(e.target.closest(".raw,.share,.like"))return;const a=e.target.closest(".memo");if(a)pick(a)});
-$("#list").addEventListener("keydown",e=>{if(e.target.closest(".raw,.share,.like"))return;const a=e.target.closest(".memo");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a)}});
+$("#list").addEventListener("click",e=>{if(e.target.closest(".raw,.share,.like,.tolk"))return;const a=e.target.closest(".memo");if(a)pick(a)});
+$("#list").addEventListener("keydown",e=>{if(e.target.closest(".raw,.share,.like,.tolk"))return;const a=e.target.closest(".memo");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a)}});
 derive();all();drawOne("글을 불러오는 중입니다.");
 
 const KEYS={"번호":"id","날짜":"d","책":"b","저자":"a","쪽":"p","주제":"t","질문":"q","글":"w","종류":"k"};
