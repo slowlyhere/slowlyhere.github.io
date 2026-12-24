@@ -57,7 +57,8 @@ if(서버){
   모양.textContent=`.counts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;color:var(--soft)}
 .like{font:inherit;font-weight:500;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:inherit;cursor:pointer}
 .like i{font-style:normal}.like b{font-weight:500}.like:hover{border-color:currentColor}.like:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-.like[aria-pressed=true]{color:light-dark(#b3362a,#ff8a7a);cursor:default}.views:empty,.like-say:empty{display:none}`;
+.like[aria-pressed=true]{color:light-dark(#b3362a,#ff8a7a);cursor:default}.views:empty,.like-say:empty{display:none}
+.foot:has(.counts) .tags{flex-basis:100%}.foot .counts{margin-right:auto}`;
   document.head.append(모양);
   document.addEventListener("click",async e=>{
     const b=e.target.closest(".like");if(!b||b.getAttribute("aria-pressed")==="true"||b.dataset.busy)return;
