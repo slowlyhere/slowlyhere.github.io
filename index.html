@@ -106,7 +106,7 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
   </div>
   <div class="in" id="cats"></div>
 </main>
-<div id="player" hidden><div><a href="#works">수업 작품으로 돌아가기</a><span id="playing"></span></div></div>
+<div id="player" hidden><div><a href="./#works">수업 작품으로 돌아가기</a><span id="playing"></span></div></div>
 <footer><div class="in"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><a href="mailto:jihoonroy@gmail.com">이메일 jihoonroy@gmail.com</a></div></footer>
 
 <script src="counts.js"></script>
@@ -151,16 +151,30 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const 색=["#8a5a44","#3f5f7a","#7a4f6a","#5f7a64","#80652f","#4a6a68","#6a5f8a"];
 const 책주소=b=>"books/?"+new URLSearchParams({책:b}).toString();
+/* 글 하나의 주소는 ?daily=번호. 검색 엔진은 # 뒤를 따로 된 페이지로 보지 않아서 ?를 쓴다.
+   조회수, 추천, 댓글은 예전처럼 daily-번호 라는 이름으로 쌓인다 */
+const 글주소=(c,x)=>`./?${c.주소}=${encodeURIComponent(x.번호)}`;
+/* 예전에 보낸 #daily-번호 주소는 새 주소로 바꿔 연다 */
+const 옛주소=()=>{const m=location.hash.match(/^#daily-(.+)$/);if(m)history.replaceState(null,"",location.pathname+"?daily="+m[1])};
+const 연글=()=>location.hash?null:new URLSearchParams(location.search).get("daily");
+/* 검색과 공유에 쓰이는 제목과 설명. 글을 열면 그 글의 것으로 바꾼다 */
+const 메타=["description","og:title","og:description"].map(k=>document.querySelector(`meta[name="${k}"],meta[property="${k}"]`));
+const 처음머리=[document.title,...메타.map(m=>m?.content)];
+const 머리=(제목,설명,주소)=>{
+  document.title=제목?`${제목} · ${처음머리[0]}`:처음머리[0];
+  [설명,제목,설명].forEach((v,i)=>{if(메타[i])메타[i].content=v||처음머리[i+1]});
+  document.querySelector('link[rel="canonical"]')?.remove();
+  if(주소){const l=document.createElement("link");l.rel="canonical";l.href=new URL(주소,location.origin+"/").href;document.head.append(l)}};
 const 표지=(x,i)=>x.그림?`<div class="cover"><img src="covers/${encodeURIComponent(x.그림)}" alt="《${esc(x.제목)}》 표지" loading="lazy"></div>`
   :`<div class="cover made" style="background-color:${색[i%색.length]}"><span class="ct">${esc(x.제목)}</span><span>${esc(x.저자)}</span></div>`;
 const 그리기={
   책장:L=>`<ul class="shelf">${L.map((x,i)=>`<li><a href="${책주소(x.제목)}">${표지(x,i)}<p>${esc(x.제목)}</p><small>${x.메모?`메모 ${x.메모}개`:"메모 없음"}</small></a></li>`).join("")}</ul>`,
   그림:L=>`<ul class="pics">${L.map(x=>{const b=(x.그림?`<img src="img/${esc(x.그림)}" alt="">`:`<div class="blank">사진 자리</div>`)+`<h3>${esc(x.제목)}</h3>${x.곁?`<small>${esc(x.곁)}</small>`:""}<p>${esc(x.설명)}</p>`;
-    return `<li>${x.실행?`<a href="#play-${esc(x.실행)}">${b}<strong>실행하기</strong></a>`:x.링크?`<a href="${esc(x.링크)}">${b}</a>`:b}</li>`}).join("")}</ul>`,
-  글:(L,c)=>`<ul class="posts">${L.map(x=>`<li><a href="#${c.주소}-${esc(x.번호)}"><small>${esc(x.곁)}</small><h3>${esc(x.제목)}</h3><p>${esc(앞(x.글))}</p><strong>이어 읽기</strong></a></li>`).join("")}</ul>`,
+    return `<li>${x.실행?`<a href="./#play-${esc(x.실행)}">${b}<strong>실행하기</strong></a>`:x.링크?`<a href="${esc(x.링크)}">${b}</a>`:b}</li>`}).join("")}</ul>`,
+  글:(L,c)=>`<ul class="posts">${L.map(x=>`<li><a href="${esc(글주소(c,x))}"><small>${esc(x.곁)}</small><h3>${esc(x.제목)}</h3><p>${esc(앞(x.글))}</p><strong>이어 읽기</strong></a></li>`).join("")}</ul>`,
   줄:(L,c,one)=>`<ul class="rows">${L.map(x=>{
     const 사진=(x.사진||[]).slice(0,one?9:1).map(f=>`<img src="img/${esc(f.파일)}" alt="${esc(f.글)}" loading="lazy">`).join("");
-    const 글=`<div><span>${esc(x.곁)}</span><h3>${esc(x.제목)}</h3><p>${esc(x.설명)}</p>${!one&&x.순서?`<a href="#${c.주소}">${x.결과?"강의 내용과 학생 홈페이지 보기":"강의 내용 보기"}</a>`:""}</div>`;
+    const 글=`<div><span>${esc(x.곁)}</span><h3>${esc(x.제목)}</h3><p>${esc(x.설명)}</p>${!one&&x.순서?`<a href="./#${c.주소}">${x.결과?"강의 내용과 학생 홈페이지 보기":"강의 내용 보기"}</a>`:""}</div>`;
     const 순서=one&&x.순서?`<ol>${x.순서.map((t,i)=>`<li><b>${i+1}차시</b><div><h4>${esc(t.제목)}</h4><p>${esc(t.글)}</p></div></li>`).join("")}</ol>`:"";
     const 결과=one&&x.결과?`<h4 class="made-h">${esc(x.결과제목)}</h4><div class="links">${x.결과.map(k=>`<a href="${esc(k.링크)}" target="_blank" rel="noopener"><small>${esc(k.곁)}</small><strong>${esc(k.제목)}</strong><span>${esc(k.설명)}</span><em>홈페이지 열기</em></a>`).join("")}</div>`:"";
     return `<li class="${one?"full":사진?"with":""}">${one?글+(사진?`<div class="shots">${사진}</div>`:"")+순서+결과:사진+글}</li>`}).join("")}</ul>`
@@ -187,22 +201,25 @@ const 최근그리기=(메모,책장)=>{
   $("recent").innerHTML=나머지.map(x=>`<li><a href="${책주소(x.책)}"><small>《${esc(x.책)}》 ${날(x.날짜)}</small><h3>${esc(x.질문)}</h3><p>${esc(앞(x.글))}</p></a></li>`).join("");
   $("recentBox").hidden=!나머지.length;
 };
+let 보던="";
 const show=()=>{
+  옛주소();보던=location.href;머리();
   /* 작품 실행 화면: 주소가 #play-파일이름 이면 그 작품을 화면 가득 연다 */
   const 작품=카테고리.flatMap(c=>c.항목).find(x=>x.실행&&"#play-"+x.실행===location.hash);
   $("player").querySelector("iframe")?.remove();
   $("player").hidden=!작품; document.body.style.overflow=작품?"hidden":"";
   if(작품){const f=document.createElement("iframe");f.src=작품.실행+".html";f.title=작품.제목;f.allow="fullscreen; gamepad; autoplay";$("playing").textContent=작품.제목;$("player").append(f);f.focus();return}
-  /* 일상 글 하나 읽기: 주소가 #daily-번호 */
-  const 읽을글=카테고리.filter(c=>c.모양==="글").flatMap(c=>c.항목.map(x=>({c,x}))).find(({c,x})=>`#${c.주소}-${x.번호}`===location.hash);
-  const one=읽을글?.c||카테고리.find(c=>"#"+c.주소===location.hash||(c.모양==="글"&&location.hash.startsWith(`#${c.주소}-`)));
-  $("menu").innerHTML=[{이름:"처음",주소:"home"},...카테고리].map(c=>`<a href="#${c.주소}"${(one?one===c:c.주소==="home")?' aria-current="page"':""}>${esc(c.이름)}</a>`).join("");
+  /* 일상 글 하나 읽기: 주소가 ?daily=번호 */
+  const 번호=연글();
+  const 읽을글=카테고리.filter(c=>c.모양==="글").flatMap(c=>c.항목.map(x=>({c,x}))).find(({c,x})=>c.주소==="daily"&&x.번호===번호);
+  const one=읽을글?.c||카테고리.find(c=>"#"+c.주소===location.hash||(c.주소==="daily"&&번호!==null));
+  $("menu").innerHTML=[{이름:"처음",주소:"home"},...카테고리].map(c=>`<a href="./#${c.주소}"${(one?one===c:c.주소==="home")?' aria-current="page"':""}>${esc(c.이름)}</a>`).join("");
   $("front").hidden=!!one;
-  if(읽을글){const {c,x}=읽을글;
-    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}<div class="act">${세기.줄(`${c.주소}-${x.번호}`,esc(x.제목))}<button class="share" type="button">이 글 공유하기</button></div>${댓글.칸(`${c.주소}-${x.번호}`,x.제목)}</article></section>`;세기.조회(`${c.주소}-${x.번호}`,x.제목);세기.채우기($("cats"));댓글.채우기($("cats"));return}
+  if(읽을글){const {c,x}=읽을글;머리(x.제목,앞(x.글),글주소(c,x));
+    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="./#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}<div class="act">${세기.줄(`${c.주소}-${x.번호}`,esc(x.제목))}<button class="share" type="button">이 글 공유하기</button></div>${댓글.칸(`${c.주소}-${x.번호}`,x.제목)}</article></section>`;세기.조회(`${c.주소}-${x.번호}`,x.제목);세기.채우기($("cats"));댓글.채우기($("cats"));return}
   $("cats").innerHTML=(one?[one]:카테고리).map(c=>{
     const L=one?c.항목:c.항목.slice(0,c.처음에);
-    const more=c.더보기&&one?`<a href="${esc(c.더보기)}">메모와 질문까지 보기</a>`:L.length<c.항목.length?`<a href="#${c.주소}">${c.항목.length}개 모두 보기</a>`:"";
+    const more=c.더보기&&one?`<a href="${esc(c.더보기)}">메모와 질문까지 보기</a>`:L.length<c.항목.length?`<a href="./#${c.주소}">${c.항목.length}개 모두 보기</a>`:"";
     return `<section class="cat"><div class="top"><h2>${esc(c.이름)}</h2><p>${esc(c.소개)}</p>${more}</div>${L.length?그리기[c.모양](L,c,!!one):`<p class="wait">${esc(c.알림||"곧 채워집니다.")}</p>`}</section>`}).join("");
 };
 /* 공유: 휴대폰에서는 카톡·문자를 고르는 공유 창을 열고, 컴퓨터에서는 주소를 복사한다 */
@@ -212,7 +229,13 @@ const 공유=async(btn,title,url)=>{
   try{await navigator.clipboard.writeText(url);btn.textContent="주소를 복사했어요"}catch{btn.textContent=url;return}
   setTimeout(()=>{btn.textContent=원래},2000)};
 $("cats").addEventListener("click",e=>{const b=e.target.closest(".share");if(b)공유(b,b.closest(".post").querySelector("h2").textContent,location.href)});
-addEventListener("hashchange",()=>{show();if(!location.hash.startsWith("#play-"))scrollTo(0,0)});
+const 옮기기=()=>{if(location.href===보던)return;show();if(!location.hash.startsWith("#play-"))scrollTo(0,0)};
+addEventListener("hashchange",옮기기);addEventListener("popstate",옮기기);
+/* 첫 화면 안에서 옮겨 다닐 때는 시트를 다시 읽지 않고 화면만 바꾼다 */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[href]");
+  if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.origin!==location.origin||a.pathname!==location.pathname)return;
+  e.preventDefault();if(a.href!==location.href)history.pushState(null,"",a.href);옮기기()});
 
 /* ---------- 공개용 시트 읽기 ---------- */
 const 시트="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet=";
@@ -244,7 +267,7 @@ Promise.allSettled([읽기("공개"),읽기("책장")]).then(([a,b])=>{
   일상.알림=a.value?"곧 채워집니다.":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
   최근그리기(메모,책.항목);
   if(!location.hash.startsWith("#play-"))show();
-  if(!/^#daily-./.test(location.hash))세기.화면();
+  if(연글()===null)세기.화면();
 });
 }
 </script>
