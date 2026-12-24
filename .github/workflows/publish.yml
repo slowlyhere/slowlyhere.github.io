@@ -1,0 +1,37 @@
+# 시트의 글을 페이지로 만들어 홈페이지에 올린다.
+# 바로 올리고 싶을 때: 저장소의 Actions 탭 > "홈페이지 발행" > Run workflow
+name: 홈페이지 발행
+on:
+  schedule:
+    - cron: "17 21,3,9,13 * * *" # 한국 시간 06:17, 12:17, 18:17, 22:17
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+        working-directory: tools
+      - run: npm run build
+        working-directory: tools
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

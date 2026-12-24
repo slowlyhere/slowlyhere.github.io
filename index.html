@@ -109,6 +109,8 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
 <div id="player" hidden><div><a href="./#works">수업 작품으로 돌아가기</a><span id="playing"></span></div></div>
 <footer><div class="in"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><a href="mailto:jihoonroy@gmail.com">이메일 jihoonroy@gmail.com</a></div></footer>
 
+<!-- 자동 발행(tools/build.mjs)이 시트의 글을 여기에 미리 넣는다. 비어 있으면 시트에서만 읽는다 -->
+<script type="application/json" id="seed-data">{}</script>
 <script src="counts.js"></script>
 <script src="comments.js"></script>
 <script>
@@ -151,12 +153,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const 색=["#8a5a44","#3f5f7a","#7a4f6a","#5f7a64","#80652f","#4a6a68","#6a5f8a"];
 const 책주소=b=>"books/?"+new URLSearchParams({책:b}).toString();
-/* 글 하나의 주소는 ?daily=번호. 검색 엔진은 # 뒤를 따로 된 페이지로 보지 않아서 ?를 쓴다.
+const 심은것=JSON.parse($("seed-data").textContent), 만든글=심은것.만든글?.daily||[];
+/* 글 하나의 주소는 daily/번호/ (자동 발행이 만든 페이지). 시트에 방금 더해 아직 페이지가 없는 글은 ?daily=번호 로 연다.
    조회수, 추천, 댓글은 예전처럼 daily-번호 라는 이름으로 쌓인다 */
-const 글주소=(c,x)=>`./?${c.주소}=${encodeURIComponent(x.번호)}`;
-/* 예전에 보낸 #daily-번호 주소는 새 주소로 바꿔 연다 */
+const 글주소=(c,x)=>만든글.includes(x.번호)?`/${c.주소}/${x.번호}/`:`./?${c.주소}=${encodeURIComponent(x.번호)}`;
+const 글페이지=location.pathname.match(/^\/daily\/(\d+)\/$/)?.[1];
+/* 예전에 보낸 #daily-번호, ?daily=번호 주소도 그 글의 페이지로 이어진다 */
 const 옛주소=()=>{const m=location.hash.match(/^#daily-(.+)$/);if(m)history.replaceState(null,"",location.pathname+"?daily="+m[1])};
-const 연글=()=>location.hash?null:new URLSearchParams(location.search).get("daily");
+const 연글=()=>글페이지?글페이지:location.hash?null:new URLSearchParams(location.search).get("daily");
 /* 검색과 공유에 쓰이는 제목과 설명. 글을 열면 그 글의 것으로 바꾼다 */
 const 메타=["description","og:title","og:description"].map(k=>document.querySelector(`meta[name="${k}"],meta[property="${k}"]`));
 const 처음머리=[document.title,...메타.map(m=>m?.content)];
@@ -203,13 +207,15 @@ const 최근그리기=(메모,책장)=>{
 };
 let 보던="";
 const show=()=>{
-  옛주소();보던=location.href;머리();
+  옛주소();
+  if(!글페이지&&만든글.includes(연글())){location.replace(`/daily/${연글()}/`);return}
+  보던=location.href;머리();
   /* 작품 실행 화면: 주소가 #play-파일이름 이면 그 작품을 화면 가득 연다 */
   const 작품=카테고리.flatMap(c=>c.항목).find(x=>x.실행&&"#play-"+x.실행===location.hash);
   $("player").querySelector("iframe")?.remove();
   $("player").hidden=!작품; document.body.style.overflow=작품?"hidden":"";
   if(작품){const f=document.createElement("iframe");f.src=작품.실행+".html";f.title=작품.제목;f.allow="fullscreen; gamepad; autoplay";$("playing").textContent=작품.제목;$("player").append(f);f.focus();return}
-  /* 일상 글 하나 읽기: 주소가 ?daily=번호 */
+  /* 일상 글 하나 읽기 */
   const 번호=연글();
   const 읽을글=카테고리.filter(c=>c.모양==="글").flatMap(c=>c.항목.map(x=>({c,x}))).find(({c,x})=>c.주소==="daily"&&x.번호===번호);
   const one=읽을글?.c||카테고리.find(c=>"#"+c.주소===location.hash||(c.주소==="daily"&&번호!==null));
@@ -250,23 +256,36 @@ const csv=text=>{
   return rows};
 const 읽기=async 탭=>{
   const r=await fetch(시트+encodeURIComponent(탭),{cache:"no-store"});if(!r.ok)throw new Error(탭);
-  const [head,...rows]=csv(await r.text());const h=head.map(x=>x.trim());
+  return 풀기(탭,csv(await r.text()))};
+const 풀기=(탭,[head,...rows])=>{
+  const h=head.map(x=>x.trim());
   if(!h.includes("책"))throw new Error(탭);
   return rows.map(c=>Object.fromEntries(h.map((k,i)=>[k,(c[i]||"").trim()]))).filter(x=>x.책)};
 const 책=카테고리.find(c=>c.주소==="books");
 const 일상=카테고리.find(c=>c.주소==="daily");
-책.알림="책을 불러오는 중입니다.";일상.알림="글을 불러오는 중입니다.";show();
-Promise.allSettled([읽기("공개"),읽기("책장")]).then(([a,b])=>{
-  const 모두=(a.value||[]).filter(m=>m.글), 메모=모두.filter(m=>!일상인가(m)), 책장=b.value||[];
+/* 읽은 줄을 카테고리에 담는다. 읽지 못한 탭은 넘기지 않는다 */
+const 읽은={공개:[],책장:[]};
+const 담기=새것=>{
+  Object.assign(읽은,새것);
+  const 모두=읽은.공개.filter(m=>m.글), 메모=모두.filter(m=>!일상인가(m));
   /* 최근 메모가 있는 책부터, 같으면 책장에 나중에 꽂은 책부터 */
   const 끝=t=>메모.reduce((d,m)=>m.책===t&&m.날짜>d?m.날짜:d,"");
-  책.항목=책장.map((x,i)=>({제목:x.책,저자:x.저자,그림:x.사진,메모:메모.filter(m=>m.책===x.책).length,끝:끝(x.책),i}))
+  책.항목=읽은.책장.map((x,i)=>({제목:x.책,저자:x.저자,그림:x.사진,메모:메모.filter(m=>m.책===x.책).length,끝:끝(x.책),i}))
     .sort((x,y)=>y.끝.localeCompare(x.끝)||y.i-x.i);
-  책.알림="책을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
   일상.항목=모두.filter(일상인가).map(일상글).sort((x,y)=>y.날짜.localeCompare(x.날짜)||y.번호-x.번호);
-  일상.알림=a.value?"곧 채워집니다.":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
   최근그리기(메모,책.항목);
-  if(!location.hash.startsWith("#play-"))show();
+};
+/* 지금 화면에 쓰인 글. 시트를 읽은 뒤 달라졌을 때만 다시 그려서, 쓰던 댓글이 지워지지 않게 한다 */
+const 쓰인것=()=>{const 번호=연글();return JSON.stringify(번호===null?읽은:일상.항목.find(x=>x.번호===번호)??null)};
+책.알림="책을 불러오는 중입니다.";일상.알림="글을 불러오는 중입니다.";
+if(심은것.탭)담기(Object.fromEntries(Object.entries(심은것.탭).map(([탭,줄])=>[탭,풀기(탭,줄)])));
+show();
+const 처음=쓰인것();
+Promise.allSettled([읽기("공개"),읽기("책장")]).then(([a,b])=>{
+  담기({...(a.value&&{공개:a.value}),...(b.value&&{책장:b.value})});
+  책.알림="책을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+  일상.알림=a.value?"곧 채워집니다.":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+  if(!location.hash.startsWith("#play-")&&(!심은것.탭||쓰인것()!==처음))show();
   if(연글()===null)세기.화면();
 });
 }

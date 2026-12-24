@@ -201,7 +201,7 @@ body.one>section:not(#one),body.one .kicker,body.one .sub,body.one .stats,body.o
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><span id="sync">글을 불러오는 중…</span></div>
 </footer>
 
-<script type="application/json" id="seed">[]</script>
+<script type="application/json" id="seed-data">{}</script>
 <script src="../counts.js"></script>
 <script src="../comments.js"></script>
 <script>
@@ -210,7 +210,33 @@ body.one>section:not(#one),body.one .kicker,body.one .sub,body.one .stats,body.o
 const 세기=window.세기||{줄:()=>"",채우기(){},조회(){},화면(){}};
 /* 댓글은 comments.js가 맡는다 */
 const 댓글=window.댓글||{칸:()=>"",채우기(){},링크:()=>"",수(){}};
-let M=JSON.parse(document.getElementById("seed").textContent);
+/* 자동 발행(tools/build.mjs)이 시트의 글을 seed에 미리 넣는다. 비어 있으면 시트에서만 읽는다 */
+const SEED=JSON.parse(document.getElementById("seed-data").textContent),BUILT=SEED.만든글?.memo||[];
+const KEYS={"번호":"id","날짜":"d","책":"b","저자":"a","쪽":"p","주제":"t","질문":"q","글":"w","종류":"k"};
+const CSV_URL="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("공개");
+function csv(text){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=""}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=""}
+    else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function toMemos(rows){
+  if(rows.length<2)return null;
+  const head=rows[0].map(h=>KEYS[h.trim()]||null);
+  if(!head.includes("w"))return null;
+  const out=[];
+  rows.slice(1).forEach((c,i)=>{const x={id:"",d:"",b:"",a:"",p:"",t:"",q:"",m:"",v:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});if(!x.b||!x.w||x.k==="일상"||x.k==="묵상")return; /* 일상과 묵상은 메인화면 「인생」에서 보여 준다 */
+    if(!x.id)x.id="r"+(i+2);out.push(x)});
+  return out.length?out:null;
+}
+
+function toShelf(rows){if(rows.length<2)return null;const K={"연도":"y","책":"b","저자":"a","사진":"p"};const h=rows[0].map(x=>K[x.trim()]||null);if(!h.includes("b"))return null;
+  return rows.slice(1).map(c=>{const x={y:"",b:"",a:"",p:""};h.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b).map(x=>({...x,y:x.y||"연도 미상"}))}
+let M=SEED.탭?.공개&&toMemos(SEED.탭.공개)||[];
 const PAL=["#c9853f","#8b6fb8","#4f7fa8","#c4566e","#5f9a6e","#b07a5a","#3f8f9a","#9a8f3f"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -270,18 +296,32 @@ const 공유=async(btn,title,url)=>{
   const 원래=btn.dataset.label||(btn.dataset.label=btn.textContent);
   try{await navigator.clipboard.writeText(url);btn.textContent="주소를 복사했어요"}catch{btn.textContent=url;return}
   setTimeout(()=>{btn.textContent=원래},2000)};
-/* 글마다 고유 주소: books/?memo=번호. 시트의 「번호」를 쓰므로 번호를 바꾸면 이미 보낸 주소가 끊긴다 */
-const ONE=new URLSearchParams(location.search).get("memo");
+/* 글마다 고유 주소: books/번호/ (자동 발행이 만든 페이지). 아직 페이지가 없는 새 글은 ?memo=번호 로 연다.
+   시트의 「번호」를 쓰므로 번호를 바꾸면 이미 보낸 주소가 끊긴다 */
+const PAGE=location.pathname.match(/\/books\/(\d+)\/$/)?.[1];
+const ONE=PAGE||new URLSearchParams(location.search).get("memo");
+const memoUrl=x=>BUILT.includes(x.id)?`/books/${x.id}/`:"/books/?memo="+x.id;
+/* 예전에 보낸 ?memo=번호 주소도 그 글의 페이지로 이어진다 */
+const MOVED=!PAGE&&BUILT.includes(ONE);if(MOVED)location.replace(memoUrl({id:ONE}));
+/* 글의 첫 문장 */
+const lead=t=>(t.match(/^[^]*?[.?!](?=\s|$)/)||[t.slice(0,90)])[0];
+/* 검색과 공유에 쓰이는 제목과 설명을 연 글의 것으로 바꾼다 */
+function drawHead(x){
+  const t=x.q||x.b,d=`《${x.b}》 ${lead(x.w)}`;
+  document.title=`${t} · 천천히, 여기서`;
+  [["description",d],["og:title",t],["og:description",d]].forEach(([k,v])=>{const m=document.querySelector(`meta[name="${k}"],meta[property="${k}"]`);if(m)m.content=v});
+  document.querySelector('link[rel="canonical"]')?.remove();
+  const l=document.createElement("link");l.rel="canonical";l.href=location.origin+memoUrl(x);document.head.append(l)}
 const shareBtn=x=>/^\d+$/.test(x.id)?`<button class="share" type="button" data-share="${x.id}">공유</button>`:"";
 const countRow=x=>/^\d+$/.test(x.id)?세기.줄("memo-"+x.id,esc(x.q||x.b)):"";
-const talkLink=x=>/^\d+$/.test(x.id)?댓글.링크("memo-"+x.id,"?memo="+x.id):"";
+const talkLink=x=>/^\d+$/.test(x.id)?댓글.링크("memo-"+x.id,memoUrl(x)):"";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-share]");if(!b)return;const x=M.find(m=>m.id===b.dataset.share);
-  if(x)공유(b,x.q||`《${x.b}》`,location.origin+location.pathname+"?memo="+x.id)});
+  if(x)공유(b,x.q||`《${x.b}》`,location.origin+memoUrl(x))});
 function drawOne(알림){
-  if(!ONE)return;
+  if(!ONE||MOVED)return;
   document.body.classList.add("one");$("#one").hidden=false;
   const x=M.find(m=>m.id===ONE);
-  if(x)document.title=`${x.q||x.b} · 천천히, 여기서`;
+  if(x)drawHead(x);
   $("#one").innerHTML=x?`<article class="single">
     <div class="meta"><span class="bk">《${esc(x.b)}》</span>${x.a?`<span>${esc(x.a)}</span>`:""}${x.p?`<span>${esc(x.p)}</span>`:""}${x.d?`<span>${esc(x.d.replace(/-/g,"."))}</span>`:""}</div>
     <h2>${esc(x.q||x.b)}</h2><p class="prose">${fmt(x.w)}</p>
@@ -305,32 +345,11 @@ $("#reset").addEventListener("click",()=>{st={theme:"전체",book:"",q:"",s:"",s
 const pick=el=>{const id=el.dataset.id,x=M.find(m=>m.id===id);if(/^\d+$/.test(id))세기.조회("memo-"+id,x.q||x.b);st.sel=st.sel===id?null:id;drawList();const n=[...document.querySelectorAll(".memo")].find(a=>a.dataset.id===id);if(n)n.focus({preventScroll:true})};
 $("#list").addEventListener("click",e=>{if(e.target.closest(".raw,.share,.like,.tolk"))return;const a=e.target.closest(".memo");if(a)pick(a)});
 $("#list").addEventListener("keydown",e=>{if(e.target.closest(".raw,.share,.like,.tolk"))return;const a=e.target.closest(".memo");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a)}});
-derive();all();drawOne("글을 불러오는 중입니다.");
-
-const KEYS={"번호":"id","날짜":"d","책":"b","저자":"a","쪽":"p","주제":"t","질문":"q","글":"w","종류":"k"};
-const CSV_URL="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("공개");
-function csv(text){
-  const rows=[];let row=[],f="",q=false;
-  for(let i=0;i<text.length;i++){const c=text[i];
-    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-    else if(c==='"')q=true;else if(c===','){row.push(f);f=""}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=""}
-    else f+=c}
-  if(f!==""||row.length){row.push(f);rows.push(row)}
-  return rows;
-}
-function parseCSV(text){
-  const rows=csv(text);if(rows.length<2)return null;
-  const head=rows[0].map(h=>KEYS[h.trim()]||null);
-  if(!head.includes("w"))return null;
-  const out=[];
-  rows.slice(1).forEach((c,i)=>{const x={id:"",d:"",b:"",a:"",p:"",t:"",q:"",m:"",v:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});if(!x.b||!x.w||x.k==="일상"||x.k==="묵상")return; /* 일상과 묵상은 메인화면 「인생」에서 보여 준다 */
-    if(!x.id)x.id="r"+(i+2);out.push(x)});
-  return out.length?out:null;
-}
+if(!ONE){derive();all()}
+drawOne("글을 불러오는 중입니다.");
 
 /* ---------- 책장 ---------- */
-let SHELF=null;
+let SHELF=SEED.탭?.책장&&toShelf(SEED.탭.책장)||null;
 const SHELF_URL=CSV_URL.replace(encodeURIComponent("공개"),encodeURIComponent("책장"));
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const CPAL=["#5f7a64","#8a5a44","#3f5f7a","#7a4f6a","#9a7b3f","#4f6f6a","#6a5f8a","#a0583f"];
@@ -360,14 +379,20 @@ function drawShelf(){
 }
 $("#shelf").addEventListener("click",e=>{const b=e.target.closest(".bk-item");if(!b)return;const name=b.dataset.b;if(!M.some(m=>m.b===name))return;
   st.book=st.book===name?"":name;st.q="";st.theme="전체";st.kind="모두";st.sel=null;$("#book").value=st.book;$("#search").value="";st.s="";all();drawShelf();if(st.book)$("#mh").scrollIntoView({behavior:"smooth",block:"start"})});
-function parseShelf(text){const rows=csv(text);if(rows.length<2)return null;const K={"연도":"y","책":"b","저자":"a","사진":"p"};const h=rows[0].map(x=>K[x.trim()]||null);if(!h.includes("b"))return null;
-  return rows.slice(1).map(c=>{const x={y:"",b:"",a:"",p:""};h.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b).map(x=>({...x,y:x.y||"연도 미상"}))}
-drawShelf();
-fetch(SHELF_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const d=parseShelf(t);if(d&&d.length){SHELF=d;drawShelf()}}).catch(()=>{});
 const sync=$("#sync");
 /* 메인화면에서 books/?책=제목 으로 들어오면 그 책의 메모만 먼저 보여 준다 */
-function openFromLink(){const b=new URLSearchParams(location.search).get("책");if(b&&M.some(m=>m.b===b)){st.book=b;$("#book").value=b}}
-fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parseCSV(t);if(!rows)throw 0;M=rows;derive();openFromLink();all();drawShelf();drawOne("이 글은 지금 공개되어 있지 않아요.");sync.textContent="";if(!ONE)세기.화면();if(st.book)$("#mh").scrollIntoView({block:"start"})}).catch(()=>{if(!M.length)drawOne("글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.");sync.textContent=M.length?"":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
+function openFromLink(){const b=new URLSearchParams(location.search).get("책");if(!b||!M.some(m=>m.b===b))return;st.book=b;$("#book").value=b;all();drawShelf();$("#mh").scrollIntoView({block:"start"})}
+if(!ONE)drawShelf();
+if(M.length){sync.textContent="";if(!ONE)openFromLink()}
+const read=url=>fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(csv);
+/* 시트를 다시 읽어, 미리 넣은 글과 달라졌을 때만 화면을 다시 그린다 */
+if(ONE)read(CSV_URL).then(t=>{const rows=toMemos(t);if(!rows)throw 0;const one=()=>JSON.stringify(M.find(m=>m.id===ONE)),old=one(),seeded=M.length;M=rows;if(!seeded||one()!==old)drawOne("이 글은 지금 공개되어 있지 않아요.")})
+  .catch(()=>{if(!M.length)drawOne("글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.")}).then(()=>{sync.textContent=""});
+else{
+  read(SHELF_URL).then(t=>{const d=toShelf(t);if(d&&d.length&&JSON.stringify(d)!==JSON.stringify(SHELF)){SHELF=d;drawShelf()}}).catch(()=>{});
+  read(CSV_URL).then(t=>{const rows=toMemos(t);if(!rows)throw 0;const seeded=M.length;if(JSON.stringify(rows)!==JSON.stringify(M)){M=rows;derive();all();drawShelf();if(!seeded)openFromLink()}sync.textContent="";세기.화면()})
+    .catch(()=>{sync.textContent=M.length?"":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
+}
 }
 </script>
 </body>

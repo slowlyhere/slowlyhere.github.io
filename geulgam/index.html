@@ -135,6 +135,7 @@ footer{font-size:13px;color:var(--soft)}
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><span id="sync">글을 불러오는 중…</span></div>
 </footer>
 
+<script type="application/json" id="seed-data">{}</script>
 <script src="../counts.js"></script>
 <script>
 window.세기?.화면(); /* 이 화면의 방문도 센다 */
@@ -147,6 +148,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=s=>esc(s).replace(/\[\?\]/g,'<span class="unk">?</span>');
 const day=s=>(s||"").replace(/-/g,".");
+/* 자동 발행(tools/build.mjs)이 시트의 글을 seed에 미리 넣는다. 비어 있으면 시트에서만 읽는다 */
+const SEED=JSON.parse(document.getElementById("seed-data").textContent);
 let M=[],G=[],open="";
 
 function csv(text){
@@ -159,8 +162,8 @@ function csv(text){
   if(f!==""||row.length){row.push(f);rows.push(row)}
   return rows;
 }
-function parse(text){
-  const rows=csv(text);if(rows.length<2)return null;
+function parse(rows){
+  if(rows.length<2)return null;
   const head=rows[0].map(h=>KEYS[h.trim()]||null);
   if(!head.includes("w")||!head.includes("q"))return null;
   return rows.slice(1).map((c,i)=>{const x={id:"r"+(i+2),d:"",b:"",a:"",p:"",t:"",q:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});return x}).filter(x=>x.b&&x.w&&x.k!=="일상"&&x.k!=="묵상");
@@ -216,9 +219,10 @@ document.addEventListener("click",e=>{
     const text=`# ${g.q}\n\n`+g.items.map((x,i)=>`${i+1}. 《${x.b}》${x.a?" "+x.a:""}${x.p?" "+x.p:""}${x.d?" ("+day(x.d)+")":""}\n${x.w}`).join("\n\n");
     navigator.clipboard.writeText(text).then(()=>{c.textContent="복사했어요"},()=>{c.textContent="복사하지 못했어요"});setTimeout(()=>{c.textContent="글감 노트 복사하기"},2000)}
 });
-draw();
 const sync=$("#sync");
-fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parse(t);if(!rows)throw 0;M=rows;group();draw();sync.textContent=""}).catch(()=>{sync.textContent="글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
+M=SEED.탭&&parse(SEED.탭.공개)||[];if(M.length){group();sync.textContent=""}
+draw();
+fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parse(csv(t));if(!rows)throw 0;if(JSON.stringify(rows)!==JSON.stringify(M)){M=rows;group();draw()}sync.textContent=""}).catch(()=>{if(!M.length)sync.textContent="글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
 }
 </script>
 </body>
