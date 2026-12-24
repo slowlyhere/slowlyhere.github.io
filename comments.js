@@ -3,8 +3,8 @@
    아래 설문 주소와 칸 번호를 비워 두면 화면에 아무것도 나오지 않는다.
    설문: 주소의 /d/e/ 와 /viewform 사이 글자. 칸: 설문 질문마다 붙은 번호(entry.숫자) */
 {
-const 설문="";
-const 칸={글:"",이름:"",댓글:""};
+const 설문="1FAIpQLSf0Cp3p8znPe83d6fkd2Iq2GpRB9rD1qlv7vCsKPJZ63sua6g";
+const 칸={글:"entry.1617816934",이름:"entry.182450776",댓글:"entry.1765967664"};
 const 탭="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("댓글");
 const 켜짐=설문&&칸.글&&칸.이름&&칸.댓글;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
