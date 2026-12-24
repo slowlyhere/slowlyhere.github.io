@@ -163,7 +163,8 @@ const 옛주소=()=>{const m=location.hash.match(/^#daily-(.+)$/);if(m)history.r
 const 연글=()=>글페이지?글페이지:location.hash?null:new URLSearchParams(location.search).get("daily");
 /* 검색과 공유에 쓰이는 제목과 설명. 글을 열면 그 글의 것으로 바꾼다 */
 const 메타=["description","og:title","og:description"].map(k=>document.querySelector(`meta[name="${k}"],meta[property="${k}"]`));
-const 처음머리=[document.title,...메타.map(m=>m?.content)];
+/* 자동 발행이 만든 글 페이지에는 그 글의 제목이 이미 들어 있으므로, 홈페이지의 원래 제목을 html 태그에 적어 둔다 */
+const 처음머리=JSON.parse(document.documentElement.dataset.head??=JSON.stringify([document.title,...메타.map(m=>m?.content)]));
 const 머리=(제목,설명,주소)=>{
   document.title=제목?`${제목} · ${처음머리[0]}`:처음머리[0];
   [설명,제목,설명].forEach((v,i)=>{if(메타[i])메타[i].content=v||처음머리[i+1]});
