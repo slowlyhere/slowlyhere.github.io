@@ -4,7 +4,7 @@
    GoatCounter 설정에서 "Allow adding visitor counts on your website"를 켜야 숫자가 보인다.
    숫자는 최대 4시간 늦게 바뀐다. 같은 사람이 8시간 안에 다시 열면 한 번으로 센다. */
 {
-const 주소="";
+const 주소="slowlyhere";
 const 서버=주소&&`https://${주소}.goatcounter.com`;
 /* 글 이름은 memo-번호(책 메모)나 daily-번호(인생 글) */
 const 글주소=글=>글.startsWith("memo-")?`/books/?memo=${글.slice(5)}`:`/#${글}`;
