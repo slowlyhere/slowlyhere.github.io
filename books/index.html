@@ -280,7 +280,7 @@ function parseCSV(text){
   const head=rows[0].map(h=>KEYS[h.trim()]||null);
   if(!head.includes("w"))return null;
   const out=[];
-  rows.slice(1).forEach((c,i)=>{const x={id:"",d:"",b:"",a:"",p:"",t:"",q:"",m:"",v:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});if(!x.b||!x.w||x.k==="일상"||x.k==="묵상")return; /* 일상과 묵상은 메인화면 「일상과 취미」에서 보여 준다 */
+  rows.slice(1).forEach((c,i)=>{const x={id:"",d:"",b:"",a:"",p:"",t:"",q:"",m:"",v:"",w:"",k:""};head.forEach((k,j)=>{if(k)x[k]=(c[j]||"").trim()});if(!x.b||!x.w||x.k==="일상"||x.k==="묵상")return; /* 일상과 묵상은 메인화면 「인생」에서 보여 준다 */
     if(!x.id)x.id="r"+(i+2);out.push(x)});
   return out.length?out:null;
 }
