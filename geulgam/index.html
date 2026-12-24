@@ -135,7 +135,9 @@ footer{font-size:13px;color:var(--soft)}
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><span id="sync">글을 불러오는 중…</span></div>
 </footer>
 
+<script src="../counts.js"></script>
 <script>
+window.세기?.화면(); /* 이 화면의 방문도 센다 */
 {
 /* 홈페이지와 같은 공개용 시트의 「공개」 탭만 읽습니다. */
 const CSV_URL="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("공개");

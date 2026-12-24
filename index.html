@@ -34,6 +34,7 @@ nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--deep);font-weight:7
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(32px,5vw,64px)}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.2}h1 i{font-style:normal;color:var(--gold)}
 .hero .say{margin-top:16px;text-wrap:balance;font-size:17px;max-width:30em}
+.visits{margin-top:14px;font-size:14px;color:var(--gold)}.visits:empty{display:none}
 .lead{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:clamp(18px,2.5vw,30px);align-items:center;text-decoration:none}
 .lead .cover{margin:0;box-shadow:0 18px 30px -14px rgba(0,0,0,.6)}
 .lead h2{font-size:clamp(21px,2.4vw,27px);line-height:1.45;margin:4px 0 10px}
@@ -98,7 +99,7 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
   <div id="front">
     <header class="hero"><div class="in">
       <div><h1>천천히<i>,</i> 여기서</h1>
-      <p class="say">시골 사는 교사가 타협하고, 반항하고, 방황하며 걷는 길.<br>이 모든 것이 큰 이야기를 만들어 간다.</p></div>
+      <p class="say">시골 사는 교사가 타협하고, 반항하고, 방황하며 걷는 길.<br>이 모든 것이 큰 이야기를 만들어 간다.</p><p class="visits" id="visits"></p></div>
       <a class="lead" id="lead" href="books/" hidden></a>
     </div></header>
     <div class="recent" id="recentBox" hidden><ul class="in" id="recent" aria-label="최근 글"></ul></div>
@@ -113,7 +114,8 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
 <script>
 {
 /* 조회수와 추천은 counts.js가 맡는다. 그 파일이 막혀도 글은 그대로 보인다 */
-const 세기=window.세기||{줄:()=>"",채우기(){},조회(){},화면(){}};
+const 세기=window.세기||{줄:()=>"",채우기(){},조회(){},화면(){},방문(){}};
+세기.방문(document.getElementById("visits"));
 /* 댓글은 comments.js가 맡는다 */
 const 댓글=window.댓글||{칸:()=>"",채우기(){},링크:()=>"",수(){}};
 /* 책과 최근 글, 일상 글(종류가 일상이나 묵상인 줄)은 공개용 시트에서 읽어 오고, 나머지 카테고리는 아래 목록에서 고친다.

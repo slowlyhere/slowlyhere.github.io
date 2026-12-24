@@ -21,6 +21,10 @@ const 보내기=async v=>{
   if(!await 준비||!window.goatcounter.count||window.goatcounter.filter())return false;
   window.goatcounter.count(v);return true};
 
+/* 전체 방문: 어느 화면으로 들어와도 같은 이름으로 보내므로, 한 사람이 8시간 안에 여러 글을 봐도 한 번으로 센다 */
+const 방문이름="site-visit";
+if(서버)보내기({path:방문이름,title:"홈페이지 전체 방문",event:true});
+
 /* 숫자 읽기: 아직 아무도 열지 않은 글은 404와 함께 0이 온다. 읽지 못하면 null */
 const 읽은것=new Map();
 const 읽기=이름=>{
@@ -48,8 +52,10 @@ window.세기={
   채우기:곳=>{if(서버)곳.querySelectorAll("[data-counts]").forEach(줄=>눈?눈.observe(줄):채우기(줄))},
   /* 글을 열었을 때 한 번 센다 */
   조회:(글,제목)=>{if(!서버||연글.has(글))return;연글.add(글);보내기({path:글주소(글),title:제목})},
-  /* 글이 아닌 화면(첫 화면, 책장) */
-  화면:()=>{if(서버)보내기({path:location.pathname})}
+  /* 글이 아닌 화면(첫 화면, 책장, 글감) */
+  화면:()=>{if(서버)보내기({path:location.pathname})},
+  /* 전체 방문 수를 보여 줄 칸을 채운다. 읽지 못하면 비워 둔다 */
+  방문:async 칸=>{const n=서버?await 읽기(방문이름):null;if(n!==null)칸.textContent=`지금까지 방문 ${숫자(Math.max(n,1))}번`}
 };
 
 if(서버){
