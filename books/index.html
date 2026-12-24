@@ -112,6 +112,15 @@ background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--ru
 .legend span{display:inline-flex;align-items:center;gap:6px}
 footer{font-size:13px;color:var(--soft)}
 @media(max-width:600px){.list{grid-template-columns:minmax(0,1fr)}.qmap{grid-template-columns:minmax(0,1fr)}.q{min-height:0}.bar select{flex:1 1 100%}}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;margin-top:10px}.foot .tags{margin:0;flex:1 1 180px}
+.share{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--sage-d);cursor:pointer;overflow-wrap:anywhere}
+.share:hover{border-color:var(--sage)}.share:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+/* 글 하나만 여는 주소(?memo=번호)로 들어왔을 때 */
+body.one>section:not(#one),body.one .kicker,body.one .sub,body.one .stats,body.one .tolink{display:none}
+.single{max-width:42em;margin:0 auto}.single h2{font-size:clamp(24px,4vw,31px);line-height:1.45;margin:6px 0 24px;word-break:keep-all;text-wrap:balance}
+.single .share{border-color:var(--sage-d);min-height:44px;font-size:15px;margin-top:28px}
+.single .more{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.single .more a{display:inline-flex;align-items:center;min-height:44px;color:var(--sage-d);font-weight:500;text-underline-offset:4px}
 .shelf-year{margin-top:22px}
 .shelf-year h3{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;font:700 26px/1 "Gowun Batang",serif;color:var(--ink)}
 .shelf-year h3 span{font:400 14px "Noto Sans KR",sans-serif;color:var(--soft)}
@@ -152,6 +161,8 @@ footer{font-size:13px;color:var(--soft)}
     <p class="tolink"><a href="../geulgam/">메모가 쌓인 질문, 글감 보기 →</a></p>
   </div>
 </header>
+
+<section class="band" id="one" hidden></section>
 
 <section class="band" aria-labelledby="sh">
   <div class="wrap">
@@ -244,7 +255,30 @@ function drawList(){
     return `<article class="${c}" tabindex="0" data-id="${esc(x.id)}" aria-label="${esc(x.b)} 메모">
       ${life?`<div class="meta"><span class="kbadge life">일상</span><span>${esc(x.d.replace(/-/g,"."))}</span>${x.p?`<span>${esc(x.p)}</span>`:""}${x.v==="비공개"?`<span class="priv">비공개</span>`:""}</div><p class="verse">${esc(x.b)}</p>`:word?`<div class="meta"><span class="kbadge">말씀</span><span>${esc(x.d.replace(/-/g,"."))}</span>${x.a?`<span>${esc(x.a)}</span>`:""}${x.v==="비공개"?`<span class="priv">비공개</span>`:""}</div><p class="verse">${esc(x.b)} ${esc(x.p)}</p>`:`<div class="meta"><i class="dot" style="background:${COL[x.b]}"></i><span class="bk">《${esc(x.b)}》</span><span>${esc(x.a)}</span>${x.p?`<span>${esc(x.p)}</span>`:""}<span>${esc(x.d.replace(/-/g,"."))}</span>${x.v==="비공개"?`<span class="priv">비공개</span>`:""}</div>`}
       ${x.w?`<p class="prose">${fmt(x.w)}</p>${x.m?`<details class="raw"><summary>수첩 메모 보기</summary><p class="body${red?" redq":""}">${fmt(x.m)}</p></details>`:""}`:`<p class="body${red?" redq":""}">${fmt(x.m)}</p>`}
-      <div class="tags">${x.t?`<span>${esc(x.t)}</span>`:""}${x.q?`<span class="qq">${esc(x.q)}</span>`:""}</div></article>`}).join(""):`<div class="empty">찾는 메모가 없어요. 검색어를 바꾸거나 처음 화면으로 돌아가 보세요.</div>`;
+      <div class="foot"><div class="tags">${x.t?`<span>${esc(x.t)}</span>`:""}${x.q?`<span class="qq">${esc(x.q)}</span>`:""}</div>${shareBtn(x)}</div></article>`}).join(""):`<div class="empty">찾는 메모가 없어요. 검색어를 바꾸거나 처음 화면으로 돌아가 보세요.</div>`;
+}
+/* 공유: 휴대폰에서는 카톡·문자를 고르는 공유 창을 열고, 컴퓨터에서는 주소를 복사한다 */
+const 공유=async(btn,title,url)=>{
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title,url});return}catch(e){if(e.name==="AbortError")return}}
+  const 원래=btn.dataset.label||(btn.dataset.label=btn.textContent);
+  try{await navigator.clipboard.writeText(url);btn.textContent="주소를 복사했어요"}catch{btn.textContent=url;return}
+  setTimeout(()=>{btn.textContent=원래},2000)};
+/* 글마다 고유 주소: books/?memo=번호. 시트의 「번호」를 쓰므로 번호를 바꾸면 이미 보낸 주소가 끊긴다 */
+const ONE=new URLSearchParams(location.search).get("memo");
+const shareBtn=x=>/^\d+$/.test(x.id)?`<button class="share" type="button" data-share="${x.id}">공유</button>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-share]");if(!b)return;const x=M.find(m=>m.id===b.dataset.share);
+  if(x)공유(b,x.q||`《${x.b}》`,location.origin+location.pathname+"?memo="+x.id)});
+function drawOne(알림){
+  if(!ONE)return;
+  document.body.classList.add("one");$("#one").hidden=false;
+  const x=M.find(m=>m.id===ONE);
+  if(x)document.title=`${x.q||x.b} · 천천히, 여기서 쌓은 것들`;
+  $("#one").innerHTML=x?`<article class="single">
+    <div class="meta"><span class="bk">《${esc(x.b)}》</span>${x.a?`<span>${esc(x.a)}</span>`:""}${x.p?`<span>${esc(x.p)}</span>`:""}${x.d?`<span>${esc(x.d.replace(/-/g,"."))}</span>`:""}</div>
+    <h2>${esc(x.q||x.b)}</h2><p class="prose">${fmt(x.w)}</p>
+    ${shareBtn(x).replace(">공유<",">이 글 공유하기<")}
+    <div class="more"><a href="?${esc(new URLSearchParams({책:x.b}))}">이 책의 메모 모두 보기</a><a href="./">책장 보기</a></div></article>`
+   :`<div class="single"><p>${알림}</p><div class="more"><a href="./">책장 보기</a></div></div>`;
 }
 function drawKinds(){
   if(new Set(M.map(x=>x.k||"독서")).size<2){$("#kinds").hidden=true;if(st.kind!=="모두")st.kind="모두";return}$("#kinds").hidden=false;
@@ -259,9 +293,9 @@ $("#book").addEventListener("change",e=>{st.book=e.target.value;st.sel=null;draw
 $("#search").addEventListener("input",e=>{st.s=e.target.value;st.sel=null;drawList()});
 $("#reset").addEventListener("click",()=>{st={theme:"전체",book:"",q:"",s:"",sel:null,kind:"모두"};$("#search").value="";$("#book").value="";all();drawShelf()});
 const pick=el=>{const id=el.dataset.id;st.sel=st.sel===id?null:id;drawList();const n=[...document.querySelectorAll(".memo")].find(a=>a.dataset.id===id);if(n)n.focus({preventScroll:true})};
-$("#list").addEventListener("click",e=>{if(e.target.closest(".raw"))return;const a=e.target.closest(".memo");if(a)pick(a)});
-$("#list").addEventListener("keydown",e=>{if(e.target.closest(".raw"))return;const a=e.target.closest(".memo");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a)}});
-derive();all();
+$("#list").addEventListener("click",e=>{if(e.target.closest(".raw,.share"))return;const a=e.target.closest(".memo");if(a)pick(a)});
+$("#list").addEventListener("keydown",e=>{if(e.target.closest(".raw,.share"))return;const a=e.target.closest(".memo");if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(a)}});
+derive();all();drawOne("글을 불러오는 중입니다.");
 
 const KEYS={"번호":"id","날짜":"d","책":"b","저자":"a","쪽":"p","주제":"t","질문":"q","글":"w","종류":"k"};
 const CSV_URL="https://docs.google.com/spreadsheets/d/1pyaDHonH16N6LN5lmj_tANtt77fCCxph_m65IWH3R8Y/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("공개");
@@ -323,7 +357,7 @@ fetch(SHELF_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).
 const sync=$("#sync");
 /* 메인화면에서 books/?책=제목 으로 들어오면 그 책의 메모만 먼저 보여 준다 */
 function openFromLink(){const b=new URLSearchParams(location.search).get("책");if(b&&M.some(m=>m.b===b)){st.book=b;$("#book").value=b}}
-fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parseCSV(t);if(!rows)throw 0;M=rows;derive();openFromLink();all();drawShelf();sync.textContent="";if(st.book)$("#mh").scrollIntoView({block:"start"})}).catch(()=>{sync.textContent=M.length?"":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
+fetch(CSV_URL,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const rows=parseCSV(t);if(!rows)throw 0;M=rows;derive();openFromLink();all();drawShelf();drawOne("이 글은 지금 공개되어 있지 않아요.");sync.textContent="";if(st.book)$("#mh").scrollIntoView({block:"start"})}).catch(()=>{if(!M.length)drawOne("글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.");sync.textContent=M.length?"":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."});
 }
 </script>
 </body>

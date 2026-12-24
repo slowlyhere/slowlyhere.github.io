@@ -81,8 +81,9 @@ h4{font:700 19px/30px "Gowun Batang",serif;margin:0 0 4px}
 .post{max-width:40em;margin:0 auto}.post h2{font-size:clamp(25px,4vw,32px);line-height:1.45;margin:6px 0 28px}
 .post p{font-size:17px;line-height:1.95;margin-bottom:1.4em}
 .post .back{display:inline-block;padding-block:8px;margin-bottom:20px;color:var(--deep);font-weight:500;text-underline-offset:4px}
+.share{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 20px;border:1px solid var(--deep);border-radius:22px;background:none;color:var(--deep);cursor:pointer;overflow-wrap:anywhere}.share:hover{background:var(--tint)}
 .wait{color:var(--soft)}
-footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block:28px}
+footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}footer a:focus-visible{outline-color:var(--gold)}
 #player{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}#player div{display:flex;align-items:center;gap:16px;min-height:52px;padding-inline:16px;border-bottom:1px solid var(--line)}#player a{flex:none;display:flex;align-items:center;min-height:44px;color:var(--deep);font-weight:500}#player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#player iframe{flex:1;width:100%;border:0;background:#fff}
 [hidden]{display:none!important}
 @media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.recent ul{grid-template-columns:minmax(0,1fr);gap:22px}.shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -103,7 +104,7 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
   <div class="in" id="cats"></div>
 </main>
 <div id="player" hidden><div><a href="#works">수업 작품으로 돌아가기</a><span id="playing"></span></div></div>
-<footer><div class="in">천천히, 여기서 · 손으로 읽고, 천천히 씁니다</div></footer>
+<footer><div class="in"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><a href="mailto:jihoonroy@gmail.com">이메일 jihoonroy@gmail.com</a></div></footer>
 
 <script>
 {
@@ -186,12 +187,19 @@ const show=()=>{
   $("menu").innerHTML=[{이름:"처음",주소:"home"},...카테고리].map(c=>`<a href="#${c.주소}"${(one?one===c:c.주소==="home")?' aria-current="page"':""}>${esc(c.이름)}</a>`).join("");
   $("front").hidden=!!one;
   if(읽을글){const {c,x}=읽을글;
-    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}</article></section>`;return}
+    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}<button class="share" type="button">이 글 공유하기</button></article></section>`;return}
   $("cats").innerHTML=(one?[one]:카테고리).map(c=>{
     const L=one?c.항목:c.항목.slice(0,c.처음에);
     const more=c.더보기&&one?`<a href="${esc(c.더보기)}">메모와 질문까지 보기</a>`:L.length<c.항목.length?`<a href="#${c.주소}">${c.항목.length}개 모두 보기</a>`:"";
     return `<section class="cat"><div class="top"><h2>${esc(c.이름)}</h2><p>${esc(c.소개)}</p>${more}</div>${L.length?그리기[c.모양](L,c,!!one):`<p class="wait">${esc(c.알림||"곧 채워집니다.")}</p>`}</section>`}).join("");
 };
+/* 공유: 휴대폰에서는 카톡·문자를 고르는 공유 창을 열고, 컴퓨터에서는 주소를 복사한다 */
+const 공유=async(btn,title,url)=>{
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title,url});return}catch(e){if(e.name==="AbortError")return}}
+  const 원래=btn.dataset.label||(btn.dataset.label=btn.textContent);
+  try{await navigator.clipboard.writeText(url);btn.textContent="주소를 복사했어요"}catch{btn.textContent=url;return}
+  setTimeout(()=>{btn.textContent=원래},2000)};
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".share");if(b)공유(b,b.closest(".post").querySelector("h2").textContent,location.href)});
 addEventListener("hashchange",()=>{show();if(!location.hash.startsWith("#play-"))scrollTo(0,0)});
 
 /* ---------- 공개용 시트 읽기 ---------- */
