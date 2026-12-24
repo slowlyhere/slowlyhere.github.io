@@ -82,6 +82,7 @@ h4{font:700 19px/30px "Gowun Batang",serif;margin:0 0 4px}
 .post p{font-size:17px;line-height:1.95;margin-bottom:1.4em}
 .post .back{display:inline-block;padding-block:8px;margin-bottom:20px;color:var(--deep);font-weight:500;text-underline-offset:4px}
 .share{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 20px;border:1px solid var(--deep);border-radius:22px;background:none;color:var(--deep);cursor:pointer;overflow-wrap:anywhere}.share:hover{background:var(--tint)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .wait{color:var(--soft)}
 footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block:20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}footer a:focus-visible{outline-color:var(--gold)}
 #player{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}#player div{display:flex;align-items:center;gap:16px;min-height:52px;padding-inline:16px;border-bottom:1px solid var(--line)}#player a{flex:none;display:flex;align-items:center;min-height:44px;color:var(--deep);font-weight:500}#player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#player iframe{flex:1;width:100%;border:0;background:#fff}
@@ -106,8 +107,11 @@ footer{background:var(--sage);color:#fff;font-size:15px}footer .in{padding-block
 <div id="player" hidden><div><a href="#works">수업 작품으로 돌아가기</a><span id="playing"></span></div></div>
 <footer><div class="in"><span>천천히, 여기서 · 손으로 읽고, 천천히 씁니다</span><a href="mailto:jihoonroy@gmail.com">이메일 jihoonroy@gmail.com</a></div></footer>
 
+<script src="counts.js"></script>
 <script>
 {
+/* 조회수와 추천은 counts.js가 맡는다. 그 파일이 막혀도 글은 그대로 보인다 */
+const 세기=window.세기||{줄:()=>"",채우기(){},조회(){},화면(){}};
 /* 책과 최근 글, 일상 글(종류가 일상이나 묵상인 줄)은 공개용 시트에서 읽어 오고, 나머지 카테고리는 아래 목록에서 고친다.
    카테고리를 늘릴 때: 아래 목록에 한 덩어리를 더하면 메뉴와 화면에 함께 나타난다.
    모양은 네 가지: 책장(표지), 그림(사진 카드), 줄(강의 목록), 글(제목을 누르면 전체 글)
@@ -189,7 +193,7 @@ const show=()=>{
   $("menu").innerHTML=[{이름:"처음",주소:"home"},...카테고리].map(c=>`<a href="#${c.주소}"${(one?one===c:c.주소==="home")?' aria-current="page"':""}>${esc(c.이름)}</a>`).join("");
   $("front").hidden=!!one;
   if(읽을글){const {c,x}=읽을글;
-    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}<button class="share" type="button">이 글 공유하기</button></article></section>`;return}
+    $("cats").innerHTML=`<section class="cat"><article class="post"><a class="back" href="#${c.주소}">${esc(c.이름)} 글 모두 보기</a><br><small>${esc(x.곁)}</small><h2>${esc(x.제목)}</h2>${x.글.split(/\n\s*\n/).map(t=>`<p>${esc(t).replace(/\n/g,"<br>")}</p>`).join("")}<div class="act">${세기.줄(`${c.주소}-${x.번호}`,esc(x.제목))}<button class="share" type="button">이 글 공유하기</button></div></article></section>`;세기.조회(`${c.주소}-${x.번호}`,x.제목);세기.채우기($("cats"));return}
   $("cats").innerHTML=(one?[one]:카테고리).map(c=>{
     const L=one?c.항목:c.항목.slice(0,c.처음에);
     const more=c.더보기&&one?`<a href="${esc(c.더보기)}">메모와 질문까지 보기</a>`:L.length<c.항목.length?`<a href="#${c.주소}">${c.항목.length}개 모두 보기</a>`:"";
@@ -234,6 +238,7 @@ Promise.allSettled([읽기("공개"),읽기("책장")]).then(([a,b])=>{
   일상.알림=a.value?"곧 채워집니다.":"글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
   최근그리기(메모,책.항목);
   if(!location.hash.startsWith("#play-"))show();
+  if(!/^#daily-./.test(location.hash))세기.화면();
 });
 }
 </script>
